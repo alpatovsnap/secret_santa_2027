@@ -15,9 +15,12 @@ nav{margin-top:16px}nav button:last-child,.main{background:#09624e;color:white;f
 #status{margin-top:10px}#err{color:#ac2222;margin-top:8px}#red{display:block;background:#c82f33;color:#fff;width:164px;height:164px;border-radius:50%;margin:28px auto;font-size:22px;font-weight:bold;box-shadow:0 6px #902326;user-select:none;-webkit-user-select:none}
 #sum{text-align:center;font-size:22px;font-weight:bold}dialog{border:none;border-radius:16px;max-width:min(90vw,400px);color:inherit}dialog::backdrop{background:#10241f88}
 progress{width:100%;height:8px}#reset{border:none;text-decoration:underline;background:none;font-size:14px;color:#51645f}fieldset{border:0;margin:0;padding:0;min-width:0}
+#actions button{margin:8px 4px 0 0;font-size:15px}textarea{width:100%;height:100px;font-size:16px;margin-top:8px}#note{display:block}#status{overflow-wrap:anywhere}
 </style>
 <main><header>Тайный Санта · 2027 <small id="pos"></small></header>
-<article><progress max="5" value="0" id="bar"></progress><fieldset id="box"><div id="view"></div><nav id="nav"></nav></fieldset><div id="err" role="alert"></div><div id="status" role="status"></div></article>
+<article><progress max="5" value="0" id="bar"></progress><fieldset id="box"><div id="view"></div><nav id="nav"></nav></fieldset><div id="err" role="alert"></div><div id="status" role="status"></div><div id="actions" hidden><button id="retry">Повторить отправку</button>
+<button id="backup">Скопировать ответы</button>
+<textarea id="copy" readonly hidden aria-label="Резервная копия"></textarea><small id="note"></small></div></article>
 <button id="reset">Начать заново</button>
 <dialog id="dialog"><strong id="who"></strong><p id="desc"></p><form method="dialog"><button>Закрыть</button></form></dialog></main>
 <script>
@@ -50,8 +53,56 @@ let s;
 try{s=JSON.parse(localStorage.getItem(storage))}catch{}
 if(!s)s=fresh();
 try{if(invite)sessionStorage.setItem('invite',invite);else invite=sessionStorage.getItem('invite')||''}catch{}
-if(!invite&&s.step>0&&s.step<6)s.step=0;
-function persist(){try{localStorage.setItem(storage,JSON.stringify(s))}catch{$('status').textContent='Локальное сохранение недоступно. Не закрывай вкладку.'}}
+let warning='',localOK=true,timerID,attempts=0;
+function queue(){return s.queue||(s.queue=[])}
+function lastSaved(){return queue().at(-1)?.answers||s.committed||s.answers.slice(0,s.count)}
+function showStatus(){
+ const waiting=queue().length>0,done=s.step===6;
+ const confirm=s.version?'GitHub: '+s.count+' из 5 · Версия '+s.version+' · ID '+s.key.slice(0,8):'';
+ $('status').textContent=(!localOK?'Черновик доступен только в этой вкладке. ':'')+
+ (waiting?((localOK?'Сохранено на устройстве. ':'')+(busy?'Отправляю…':warning||'Ожидает отправки.')+' '):'')+confirm;
+ $('actions').hidden=!waiting;
+ $('retry').disabled=busy;
+ if(done){
+ $('pos').textContent=waiting?'5 из 5':'Готово';
+ $('view').innerHTML=waiting?'<h1>Тест пройден</h1><p>Сервер ещё не подтвердил все ответы. Оставь вкладку открытой или скопируй ответы и отправь их организатору.</p>':'<h1>Все ответы получены</h1><p>Анализ твоей личности завершён. Полученные результаты вызывают определённые опасения.</p><p>Специалисты свяжутся с тобой 31 декабря.</p>'
+ }
+}
+async function sync(){
+ if(busy||!queue().length)return;
+ clearTimeout(timerID);
+ const item=queue()[0],session=s;
+ busy=true;showStatus();
+ const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),12000);
+ let ok=false;
+ try{
+ if(!invite)throw Error('403');
+ const res=await fetch('https://secret-santa-2027-api.mr-snap3333.workers.dev/save',{method:'POST',signal:ctrl.signal,credentials:'omit',body:JSON.stringify({...item,invite,id:session.id,version:session.version})});
+ if(!res.ok)throw Error(String(res.status));
+ const data=await res.json();
+ if(session!==s)return;
+ if(data.version!==s.version+1||!data.key)throw Error('response');
+ s.version=data.version;s.key=data.key;s.committed=item.answers;s.count=item.answers.length;queue().shift();warning='';attempts=0;ok=true;persist();
+ }catch(e){
+ if(session!==s)return;
+ const code=e.message;
+ warning=code==='403'?'Открой исходную ссылку с кодом приглашения.':code==='409'?'Конфликт версий (409). Скопируй ответы.':/^\d+$/.test(code)?'Сервер вернул HTTP '+code+'.':e.name==='AbortError'?'За 12 секунд сервер не ответил.':!navigator.onLine?'Нет сети.':'Нет ответа от сервера записи.';
+ if(!['400','403','409'].includes(code)&&attempts<3)timerID=setTimeout(sync,[5000,15000,45000][attempts++]);
+ }finally{
+ clearTimeout(timeout);busy=false;showStatus();if(ok||session!==s)sync()
+ }
+}
+$('retry').onclick=()=>{attempts=0;sync()};
+addEventListener('online',()=>{attempts=0;sync()});
+addEventListener('pageshow',()=>sync());
+$('backup').onclick=async()=>{
+ const data=queue().at(-1);if(!data)return;
+ const text=JSON.stringify({name:data.name,answers:data.answers,finished:data.step===5});
+ const copy=$('copy');copy.value=text;copy.hidden=false;copy.focus();copy.select();
+ try{await navigator.clipboard.writeText(text);$('note').textContent='Скопировано. Отправь организатору в личном сообщении.'}
+ catch{$('note').textContent='Выдели текст в поле, скопируй и отправь организатору.'}
+};
+function persist(){try{localStorage.setItem(storage,JSON.stringify(s));localOK=true}catch{localOK=false;$('status').textContent='Локальное сохранение недоступно. Не закрывай вкладку.'}}
 function button(parent,label,fn,cls=''){let b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=fn;parent.append(b);return b}
 function selected(b,on){b.setAttribute('aria-pressed',String(on))}
 function hint(t){$('hint').textContent=t}
@@ -59,15 +110,15 @@ function update(){ $('err').textContent='';persist() }
 function render(){
  const n=s.step,v=$('view'),nav=$('nav'),a=s.answers[n-1];
  $('pos').textContent=n===0?'Прототип':n===6?'Готово':n+' из 5';
- $('bar').value=s.count;nav.replaceChildren();$('err').textContent='';
- $('status').textContent=s.version?'Сохранено в GitHub: '+s.count+' из 5 · Версия '+s.version+' · ID '+s.key.slice(0,8):'';
+ $('bar').value=lastSaved().length;nav.replaceChildren();$('err').textContent='';
+ $('copy').hidden=true;$('note').textContent='';showStatus();
  $('reset').hidden=!n;
  if(!n){
  v.innerHTML='<h1>Кто ты на самом деле?</h1><p>Пять вопросов от специалистов по сомнительной психологии. Результат узнаешь на празднике.</p><label>Имя или псевдоним<input id="name" maxlength="60" placeholder="Как тебя зовут?" autocomplete="off"></label>'+(!invite?'<label>Код из приглашения<input id="invite" autocomplete="off"></label>':'')+'<small>После каждого вопроса имя и ответы сохраняются в закрытом репозитории организатора. На этом устройстве останется черновик.</small>';
  $('name').value=s.name;
  const start=()=>{s.name=$('name').value.trim();if($('invite'))invite=$('invite').value.trim();if(!s.name||!invite){$('err').textContent='Укажи имя и код из приглашения.';return}try{sessionStorage.setItem('invite',invite)}catch{}s.step=1;persist();render()};
  button(nav,'Начать тест',start);$('name').onkeydown=e=>{if(e.key==='Enter')start()};return}
- if(n===6){v.innerHTML='<h1>Все ответы получены</h1><p>Анализ твоей личности завершён. Полученные результаты вызывают определённые опасения.</p><p>Специалисты свяжутся с тобой 31 декабря.</p>';return}
+ if(n===6)return;
  v.innerHTML='<h1>'+titles[n-1]+'</h1><p id="task"></p><div id="hint"></div><div id="body"></div>';
  const body=$('body'),task=$('task');
  if(n===1){
@@ -102,25 +153,17 @@ function render(){
  const money=()=>{hint('Нажатий: '+s.answers[4]);$('sum').textContent=(s.answers[4]*100000).toLocaleString('ru-RU')+' ₽'};
  button(body,'Нажать',()=>{s.answers[4]++;money();update()}).id='red';body.insertAdjacentHTML('beforeend','<div id="sum"></div><p>Можно закончить и с нулём нажатий.</p>');money()
  }
- button(nav,'Назад',()=>{s.step--;if(!s.step)invite=location.hash.slice(1);persist();render();scrollTo(0,0)});
+ button(nav,'Назад',()=>{s.step--;persist();render();scrollTo(0,0)});
  button(nav,n===5?'Завершить':'Дальше',save)
 }
-async function save(){
- if(busy)return;
+function save(){
  const n=s.step,[stats,stuff,magic,seat]=s.answers;
  const error=['',Object.values(stats).reduce((x,y)=>x+y,0)!==100&&'Распредели все 100 очков.',stuff.length!==3&&'Выбери три предмета.',magic.length!==2&&'Выбери две способности.',!seat&&'Выбери место в самолёте.'][n];
  if(error){$('err').textContent=error;return}
- busy=true;$('box').disabled=$('reset').disabled=true;$('err').textContent='';$('status').textContent='Сохраняю ответ…';
- const payload=s.answers.slice(0,n).concat((s.committed||[]).slice(n));
- const count=Math.max(n,s.count),ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),22000);
- try{
- const res=await fetch('https://secret-santa-2027-api.mr-snap3333.workers.dev/save',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctrl.signal,body:JSON.stringify({invite,id:s.id,name:s.name,answers:payload,version:s.version,step:n})});
- if(!res.ok)throw Error(String(res.status));
- const data=await res.json();if(data.version!==s.version+1||!data.key)throw Error();
- s.committed=structuredClone(payload);s.version=data.version;s.key=data.key;s.count=count;s.step++;persist();render();scrollTo(0,0)
- }catch(e){$('status').textContent='';$('err').textContent=e.message==='403'?'Открой ссылку с кодом приглашения и повтори отправку.':e.message==='409'?'Конфликт версий. Закрой другие вкладки теста и обнови страницу.':'Нет подтверждения записи. Проверь интернет и повтори отправку.'}
- finally{clearTimeout(timer);busy=false;$('box').disabled=$('reset').disabled=false}
+ const answers=JSON.parse(JSON.stringify(s.answers.slice(0,n).concat(lastSaved().slice(n))));
+ queue().push({step:n,name:s.name,answers});
+ s.step++;attempts=0;persist();render();scrollTo(0,0);sync();
 }
-$('reset').onclick=()=>{if(confirm('Начать новое прохождение? Уже отправленные ответы останутся у организатора.')){s=fresh();persist();render();scrollTo(0,0)}};
-render()
+$('reset').onclick=()=>{if(confirm(queue().length?'Есть неотправленные ответы. Удалить их и начать заново?':'Начать новое прохождение? Уже отправленные ответы останутся у организатора.')){s=fresh();warning='';attempts=0;clearTimeout(timerID);persist();render();scrollTo(0,0)}};
+render();sync()
 </script></html>
