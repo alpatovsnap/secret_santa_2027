@@ -106,8 +106,8 @@ dialog .pill{width:100%;font-size:25px;height:53px}
 .tile[aria-pressed=true] b{background:#ffed44}
 .plane{background:linear-gradient(90deg,#322858,#7663ae 49%,#322858)}
 .pair{border-bottom:2px solid #111834;background:linear-gradient(transparent 97%,#493e74)}
-.person{width:41%;background:#3260a1;border-radius:1cqw;border:1px solid #000}
-.person i{height:30cqw}
+.person{width:41%;overflow:hidden;background:#3260a1;border-radius:1cqw;border:1px solid #000}
+.person i{width:100%;height:auto}
 .person b,.person:last-child b{position:relative;inset:auto;width:99%;font-size:3.58cqw;min-height:6.4cqw;margin:-.5cqw auto 0}
 #portrait i{width:76%}
 .seat{width:17%;left:41.5%}
