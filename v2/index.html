@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#092554"><meta name="referrer" content="no-referrer">
+<title>Тайный Санта 2027 · Сканер личности</title>
+<link rel="preload" as="image" href="start.webp"><link rel="preload" as="font" type="font/woff" href="bold.woff" crossorigin>
+<link rel="stylesheet" href="game.css">
+</head><body>
+<div class="land" aria-hidden="true"></div>
+<main>
+<section>
+<header><i id="gift"></i><strong>Тайный Санта</strong><span id="pos"></span><button id="sound" aria-label="Включить звук"></button></header>
+<div id="view"></div>
+<footer><div id="err" role="alert"></div><nav id="nav"></nav></footer>
+</section>
+<div id="status" role="status"></div>
+<div id="actions" hidden><button id="retry">Повторить отправку</button>
+<button id="share" hidden>Поделиться результатом</button><button id="backup">Скопировать ответы</button>
+<textarea id="copy" readonly hidden aria-label="Резервная копия"></textarea><small id="note"></small></div>
+<div class="meta"><span id="mode"></span><button id="reset">Начать заново</button></div>
+<dialog id="dialog" aria-labelledby="who"><div id="portrait"></div><strong id="who"></strong><p id="desc"></p><form method="dialog"><button class="pill">Закрыть</button></form></dialog>
+</main><script src="game.js"></script></body></html>
