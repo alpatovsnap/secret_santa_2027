@@ -58,7 +58,7 @@ function queue(){return s.queue||(s.queue=[])}
 function lastSaved(){return queue().at(-1)?.answers||s.committed||s.answers.slice(0,s.count)}
 function showStatus(){
  const waiting=queue().length>0,done=s.step===6;
- const confirm=s.version?'GitHub: '+s.count+' из 5 · Версия '+s.version+' · ID '+s.key.slice(0,8):'';
+ const confirm=s.version?'В таблице: '+s.count+' из 5 · Версия '+s.version+' · ID '+s.key.slice(0,8):'';
  $('status').textContent=(!localOK?'Черновик доступен только в этой вкладке. ':'')+
  (waiting?((localOK?'Сохранено на устройстве. ':'')+(busy?'Отправляю…':warning||'Ожидает отправки.')+' '):'')+confirm;
  $('actions').hidden=!waiting;
@@ -75,20 +75,20 @@ async function sync(){
  clearTimeout(timerID);
  const item=queue()[0],session=s;
  busy=true;showStatus();
- const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),12000);
+ const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),30000);
  let ok=false;
  try{
  if(!invite)throw Error('403');
- const res=await fetch('https://secret-santa-2027-api.mr-snap3333.workers.dev/save',{method:'POST',signal:ctrl.signal,credentials:'omit',body:JSON.stringify({...item,invite,id:session.id,version:session.version})});
+ const res=await fetch('https://script.google.com/macros/s/AKfycbyWhT3nfES4LuERJXQRESl5S7Q4S5KI23m_0UUSHTR2C3LCQz7QKH6ASeNHp3wQcIFc/exec',{method:'POST',signal:ctrl.signal,credentials:'omit',body:JSON.stringify({...item,invite,id:session.id,version:session.version})});
  if(!res.ok)throw Error(String(res.status));
- const data=await res.json();
+ const data=await res.json();if(data.error)throw Error(String(data.error));
  if(session!==s)return;
  if(data.version!==s.version+1||!data.key)throw Error('response');
  s.version=data.version;s.key=data.key;s.committed=item.answers;s.count=item.answers.length;queue().shift();warning='';attempts=0;ok=true;persist();
  }catch(e){
  if(session!==s)return;
  const code=e.message;
- warning=code==='403'?'Открой исходную ссылку с кодом приглашения.':code==='409'?'Конфликт версий (409). Скопируй ответы.':/^\d+$/.test(code)?'Сервер вернул HTTP '+code+'.':e.name==='AbortError'?'За 12 секунд сервер не ответил.':!navigator.onLine?'Нет сети.':'Нет ответа от сервера записи.';
+ warning=code==='403'?'Открой исходную ссылку с кодом приглашения.':code==='409'?'Конфликт версий (409). Скопируй ответы.':/^\d+$/.test(code)?'Сервер вернул HTTP '+code+'.':e.name==='AbortError'?'За 30 секунд сервер не ответил.':!navigator.onLine?'Нет сети.':'Нет ответа от сервера записи.';
  if(!['400','403','409'].includes(code)&&attempts<3)timerID=setTimeout(sync,[5000,15000,45000][attempts++]);
  }finally{
  clearTimeout(timeout);busy=false;showStatus();if(ok||session!==s)sync()
@@ -130,7 +130,7 @@ function render(){
  $('copy').hidden=true;$('note').textContent='';showStatus();
  $('reset').hidden=!n;
  if(!n){
- v.innerHTML='<h1>Кто ты на самом деле?</h1><p>Пять вопросов от специалистов по сомнительной психологии. Результат узнаешь на празднике.</p><label>Имя или псевдоним<input id="name" maxlength="60" placeholder="Как тебя зовут?" autocomplete="off"></label>'+(!invite?'<label>Код из приглашения<input id="invite" autocomplete="off"></label>':'')+'<small>Ответы сохраняются на устройстве и отправляются организатору в закрытый репозиторий. При сбое в конце появится код для отправки вручную.</small>';
+ v.innerHTML='<h1>Кто ты на самом деле?</h1><p>Пять вопросов от специалистов по сомнительной психологии. Результат узнаешь на празднике.</p><label>Имя или псевдоним<input id="name" maxlength="60" placeholder="Как тебя зовут?" autocomplete="off"></label>'+(!invite?'<label>Код из приглашения<input id="invite" autocomplete="off"></label>':'')+'<small>Ответы сохраняются на устройстве и отправляются организатору в закрытую Google Таблицу. При сбое в конце появится код для отправки вручную.</small>';
  $('name').value=s.name;
  const start=()=>{s.name=$('name').value.trim();if($('invite'))invite=$('invite').value.trim();if(!s.name||!invite){$('err').textContent='Укажи имя и код из приглашения.';return}try{sessionStorage.setItem('invite',invite)}catch{}s.step=1;persist();render()};
  button(nav,'Начать тест',start);$('name').onkeydown=e=>{if(e.key==='Enter')start()};return}
