@@ -100,7 +100,7 @@ function button(parent,label,fn,cls=''){let b=document.createElement('button');b
 function selected(b,on){b.setAttribute('aria-pressed',String(on))}
 function hint(t){$('hint').textContent=t}
 function update(){ $('err').textContent='';persist() }
-const frame={start:[1260,1248],bag:[1254,1254],flight:[909,1731],seats:[1024,1536],end:[1254,1254],comic:[1254,1254]};
+const frame={inventory:[1086,1448],start:[1260,1248],bag:[1254,1254],flight:[909,1731],seats:[1024,1536],end:[1254,1254],comic:[1254,1254]};
 // Draw an illustration from the original artwork atlas. All controls are native HTML.
 function art(file,x,y,w,h,alt='',cls=''){
  const [W,H]=frame[file];
@@ -137,13 +137,13 @@ function story(n){
  const [stats,bag,wishes,seat]=s.answers;
  const best=Object.values(stats).indexOf(Math.max(...Object.values(stats)));
  const comments=['Умнее меня. Неприятно.','Сканер попросил твой номер.','Лотерейный билет купишь на обратном пути.','Тебя уже выбрали старостой.','Даже у меня столько нет.','Почему так спокойно?!','Я тоже хочу высыпаться.'];
- const packed=bag.includes(2)?'Гусь едет в ручной клади. Сам выбрал место.':'Гуся с собой не взяли. Он оформился как экипаж.';
+ const packed=bag.includes(2)?'Гусь едет в ручной клади. Сам выбрал место.':'Гуся с собой не взяли. Он записался в экипаж.';
  const magic=wishes.includes(3)?'Летать ты теперь умеешь. Но тащить на животе Санту и гуся двенадцать часов?':wishes.includes(5)?'Телепортация сработала. Одежда улетела в Пензу.':'Санта спросил, как теперь попасть домой.';
  const flight=['Бабушка выдала два яйца и назначила тебя вторым пилотом.','Клоун написал в блокноте «Пора» и указал на кабину.','Тебе в 14 лет очень хочется узнать, сколько ты зарабатываешь.','Гусь оставил тебе свой талон и ушёл в кабину.','Твоя копия уже взяла на твоё имя кредит.','Пилот дочитал инструкцию и тихо пересел к окну.','Телепат говорит, что ты уже знаешь, что сейчас случится.','Дед Мороз просит не трогать ничего красного.'];
  return [
- ['Гусь, не трогай!', 'Главный талант — '+names[best].toLowerCase()+'. '+comments[best], 'Пока Санта печатал твой портрет, гусь выдернул вилку. Сканер запустил симуляцию конца света. До взрыва Земли — 60 секунд!', 'Собрать вещи'],
+ ['Гусь, не трогай!', 'Главный талант — '+names[best].toLowerCase()+'. '+comments[best], 'Пока Санта печатал твой портрет, гусь выдернул вилку. Вместо портрета на экране замигало «Конец света». До взрыва Земли — 60 секунд!', 'Собрать вещи'],
  ['Лишний багаж',packed+' В чемодане Санты он нашёл лампу и протёр её носком.', '«У вас два желания, — зевнул джинн. — Мелкий шрифт я бы на вашем месте прочитал».','Загадать'],
- ['Рейс домой',magic,'«Ну ладно, самолёт за мой счёт», — сказал джинн. И тут гусь показал ему свои лётные права.','Выбрать место'],
+ ['Рейс домой',magic,'«Ну ладно, самолёт за мой счёт», — сказал джинн. Гусь тут же предъявил права на управление трактором.','Выбрать место'],
  ['Говорит капитан!',flight[seat-1], '«Га!» — объявил гусь. В кабине загорелась кнопка. '+(bag.includes(5)?'Погоди. Это же твоя кнопка из багажа!':'На ней мелко написано «Премия за риск».') ,'К кнопке']
  ][n-2]
 }
@@ -166,10 +166,10 @@ function stats(v,a){
  const left=()=>hint('Осталось '+(100-total()));
  Object.entries(attr).forEach(([k,label],i)=>{
  const row=document.createElement('div');row.className='row';
- row.innerHTML=art('start',653,550+i*81.2,90,67)+'<label for="'+k+'" title="'+label+'">'+names[i]+'</label><input type="range" min="0" max="100" id="'+k+'" aria-label="'+label+'"><input type="number" inputmode="numeric" min="0" max="100" aria-label="'+label+', очки">';
+ row.innerHTML=art('start',653,[550,632,715,796,878,965,1044][i],90,65)+'<label for="'+k+'" title="'+label+'">'+names[i]+'</label><input type="range" min="0" max="100" id="'+k+'" aria-label="'+label+'"><input type="number" inputmode="numeric" min="0" max="100" aria-label="'+label+', очки">';
  const [range,number]=row.querySelectorAll('input');number.value=range.value=a[k];
  for(const input of [range,number])input.oninput=()=>{const x=Math.min(100-total()+a[k],Math.max(0,Math.floor(+input.value||0)));a[k]=x;range.value=x;if(input!==number||number.value!=='')number.value=x;left();update()};
- number.onblur=()=>number.value=a[k];number.onfocus=()=>number.select();$('body').append(row)
+ row.querySelector('label').onclick=e=>{e.preventDefault();$('who').textContent=label;$('desc').textContent='Выделено очков — '+a[k];$('portrait').innerHTML='';$('dialog').showModal()};number.onblur=()=>number.value=a[k];number.onfocus=()=>number.select();$('body').append(row)
  });left()
 }
 function choose(v,n,a){
@@ -181,7 +181,7 @@ function choose(v,n,a){
  if(a.includes(id))a.splice(a.indexOf(id),1);else if(a.length<limit)a.push(id);else{$('err').textContent='Сначала сними один из выбранных вариантов.';return}
  selected(b,a.includes(id));count();update()
  },bag?'tile':'wish');
- b.innerHTML=bag?art('bag',13+206*(i%3),433+179*Math.floor(i/3),188,118)+'<b>'+label+'</b>':art('bag',652,447+114*i,175,88)+'<div>'+label+'<small>'+catches[i]+'</small></div>';
+ b.innerHTML=bag?art('inventory',362*(i%3),362*Math.floor(i/3),362,362)+'<b>'+label+'</b>':art('bag',652,[449,562,678,791,900,1016][i],182,85)+'<div>'+label+'<small>'+catches[i]+'</small></div>';
  b.title=bag?items[i].slice(items[i].indexOf(' ')+1):powers[i];b.setAttribute('aria-label',b.title);selected(b,a.includes(id))
  });count()
 }
@@ -191,7 +191,7 @@ function plane(v){
  for(let i=0;i<8;i++){
  const row=document.createElement('div');row.className='pair';$('body').append(row);
  function person(j){
- const pic=i<4?art('flight',j*454,[386,731,1018,1303][i],454,[345,287,285,290][i]):art('seats',j*512,(i-4)*384,512,384);
+ const pic=i<4?art('flight',j*539,[406,733,1019,1306][i],370,[270,227,227,223][i]):art('seats',j*574,(i-4)*384+2,450,373);
  const k=i*2+j;
  const b=button(row,'',()=>{$('portrait').innerHTML=pic;$('who').textContent=people[k][0];$('desc').textContent=people[k][1];$('dialog').showModal()},'person');
  b.innerHTML=pic+'<b>'+passengers[k]+'</b>';b.setAttribute('aria-label',people[k][0])
@@ -200,14 +200,14 @@ function plane(v){
  }seat()
 }
 function press(v){
- v.innerHTML=art('end',4,62,619,281,titles[4])+'<button id="red" aria-label="Нажать красную кнопку">'+art('end',4,343,619,466)+'</button><div class="machine"><div id="sum" aria-live="polite"></div><div class="scores"><div>Нажатий<b id="clicks"></b></div><div>Новых врагов<b id="enemies"></b></div></div><div id="quip"></div></div>';
+ v.innerHTML=art('end',4,62,619,281,'Красная кнопка. Каждое нажатие приносит 100 000 рублей, но один случайный человек тебя возненавидит.')+'<div class="console">'+art('end',4,343,619,466)+'<button id="red" aria-label="Нажать красную кнопку"></button></div><div class="machine"><div id="sum" aria-live="polite"></div><div class="scores"><div>Нажатий<b id="clicks"></b></div><div>Новых врагов<b id="enemies"></b></div></div><div id="quip"></div></div>';
  const money=()=>{const c=s.answers[4];$('sum').textContent=(c*100000).toLocaleString('ru-RU')+' ₽';$('sum').style.fontSize=c>999?'6.5cqw':'';$('clicks').textContent=$('enemies').textContent=c;
  $('quip').textContent=!c?'Можно уйти с нулём':c===1?'Санта молча убрал тебя из друзей.':c<5?'Гусь тоже начал нервничать.':c<10?'У врагов уже есть общий чат.':'Они выбирают дату корпоратива.'};
  $('red').onclick=()=>{s.answers[4]++;chirp(330,.22,67);money();update()};money()
 }
 function end(v){
  const c=s.answers[4];
- v.innerHTML=art('end',631,64,619,173,'Ответы получены','titleArt').replace('<i ','<i id="endTitle" hidden ')+'<div id="unsent" class="strip"></div>'+art('end',631,240,619,769,'Санта и гусь с конвертом')+'<div class="strip"><span id="finalName"></span>сканер снова работает!<small>'+(c?'На выручку гусь купил удлинитель.':'Гусь сдал кнопку в ломбард и купил удлинитель.')+' Всё это время Санта мог просто включить сканер в соседнюю розетку.</small><p style="margin-top:2cqw">Результат узнаешь 31 декабря</p></div><div id="receipt" role="status"></div>';
+ v.innerHTML=art('end',631,64,619,173,'Ответы получены','titleArt').replace('<i ','<i id="endTitle" hidden ')+'<div id="unsent" class="strip"></div>'+art('end',631,240,619,769,'Санта и гусь с конвертом')+'<div class="strip"><span id="finalName"></span>сканер снова работает!<small>'+(c?'На первые сто тысяч гусь купил удлинитель.':'Гусь сдал кнопку в ломбард и купил удлинитель.')+' Всё это время Санта мог просто включить сканер в соседнюю розетку.</small><p style="margin-top:2cqw">Результат узнаешь 31 декабря</p></div><div id="receipt" role="status"></div>';
  $('finalName').textContent=s.name.slice(0,24)+', ';$('finalName').style.overflowWrap='anywhere'
 }
 function render(){
@@ -222,7 +222,7 @@ function render(){
  if(n===1)stats(v,a);else if(n===2||n===3)choose(v,n,a);else if(n===4)plane(v);else press(v)
  }
  showStatus();
- const f=['comic','bag','flight','seats','end'][n];if(f){const preload=new Image();preload.src=f+'.webp'}
+ const f=[['comic'],['bag','inventory'],[],['flight','seats'],['end'],[]][n]||[];for(const image of f){const preload=new Image();preload.src=image+'.webp'}
 }
 function save(){
  const n=s.step,[stats,stuff,magic,seat]=s.answers;
