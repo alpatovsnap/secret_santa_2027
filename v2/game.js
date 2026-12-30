@@ -108,6 +108,7 @@ function art(file,x,y,w,h,alt='',cls=''){
 }
 const names=['Интеллект','Внешность','Удача','Харизма','Деньги','Спокойствие','Сон'];
 const things=['Шаурма','Барашек','Бензопила','Подушка','Красная кнопка','Коньяк','Анекдоты 2007 года','Надувная женщина','Икона','Пауэрбанк','Пакет с пакетами','Неизвестный артефакт'];
+const wishIcons=['immortal','wealth','flying','telepathy','teleport','past'];
 const labels=['Бессмертие','Богатство','Полёт','Чтение мыслей','Телепортация','Прыжок в прошлое'];
 const catches=['Каждую ночь за тобой охотится одна и та же утка','Все видят историю твоего браузера','Только лёжа на спине','Отключить нельзя','Каждый раз без одежды','Только в 2007 год'];
 const passengers=['Бабушка','Провидец','Клоун','Десантник','Ты в 14 лет','Знаток истории','Ребёнок','Гусь','Криптомиллионер','Твоя копия','Паникёр','Пилот','Стендапер','Телепат','Дед Мороз','Мужик с рыбой'];
@@ -166,7 +167,7 @@ function stats(v,a){
  const left=()=>hint('Осталось '+(100-total()));
  Object.entries(attr).forEach(([k,label],i)=>{
  const row=document.createElement('div');row.className='row';
- row.innerHTML=art('start',653,[550,632,715,796,878,965,1044][i],90,65)+'<label for="'+k+'" title="'+label+'">'+names[i]+'</label><input type="range" min="0" max="100" id="'+k+'" aria-label="'+label+'"><input type="number" inputmode="numeric" min="0" max="100" aria-label="'+label+', очки">';
+ row.innerHTML='<img class="stat-icon" alt="" src="icons/'+k+'.webp"><label for="'+k+'" title="'+label+'">'+names[i]+'</label><input type="range" min="0" max="100" id="'+k+'" aria-label="'+label+'"><input type="number" inputmode="numeric" min="0" max="100" aria-label="'+label+', очки">';
  const [range,number]=row.querySelectorAll('input');number.value=range.value=a[k];
  for(const input of [range,number])input.oninput=()=>{const x=Math.min(100-total()+a[k],Math.max(0,Math.floor(+input.value||0)));a[k]=x;range.value=x;if(input!==number||number.value!=='')number.value=x;left();update()};
  row.querySelector('label').onclick=e=>{e.preventDefault();$('who').textContent=label;$('desc').textContent='Выделено очков — '+a[k];$('portrait').innerHTML='';$('dialog').showModal()};number.onblur=()=>number.value=a[k];number.onfocus=()=>number.select();$('body').append(row)
@@ -181,7 +182,7 @@ function choose(v,n,a){
  if(a.includes(id))a.splice(a.indexOf(id),1);else if(a.length<limit)a.push(id);else{$('err').textContent='Сначала сними один из выбранных вариантов.';return}
  selected(b,a.includes(id));count();update()
  },bag?'tile':'wish');
- b.innerHTML=bag?(i===1?art('lamb-icons',0,0,280,280):art('inventory',362*(i%3),362*Math.floor(i/3),362,362))+'<b>'+label+'</b>':art('bag',652,[449,562,678,791,900,1016][i],182,85)+'<div>'+label+'<small>'+catches[i]+'</small></div>';
+ b.innerHTML=bag?(i===1?art('lamb-icons',0,0,280,280):art('inventory',362*(i%3),362*Math.floor(i/3),362,362))+'<b>'+label+'</b>':'<img class="wish-icon" alt="" src="icons/'+wishIcons[i]+'.webp"><div>'+label+'<small>'+catches[i]+'</small></div>';
  b.title=bag?items[i].slice(items[i].indexOf(' ')+1):powers[i];b.setAttribute('aria-label',b.title);selected(b,a.includes(id))
  });count()
 }
@@ -234,4 +235,5 @@ function save(){
 }
 $('reset').onclick=()=>{if(confirm(demo?"Начать с нуля?":queue().length?'Есть неотправленные ответы. Удалить их и начать заново?':'Начать новое прохождение? Уже отправленные ответы останутся у организатора.')){s=fresh();warning='';attempts=0;clearTimeout(timerID);persist();render();scrollTo(0,0)}};
 render();sync()
+
 

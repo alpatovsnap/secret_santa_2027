@@ -15,7 +15,8 @@ button:disabled{opacity:.63;cursor:default}
 button:hover{filter:brightness(1.05)}
 header,.pill,.seat,.heading,.count,#actions button,.chip{color:white;-webkit-text-stroke:.16em #05040a;paint-order:stroke fill;text-shadow:0 .09em #000;letter-spacing:-.04em}
 header{height:11cqw;display:flex;align-items:center;gap:1.75cqw;padding:0 1.6cqw 0 3cqw;font-size:5.25cqw;background:var(--blue);box-shadow:var(--edge);border-bottom:2px solid black;position:relative;z-index:1}
-#gift{width:9.1cqw;aspect-ratio:1;background:url(start.webp) 2.45% .4%/2333% auto;border-radius:20%}
+#gift,.stat-icon,.wish-icon{display:block;flex:none;object-fit:contain;object-position:center;pointer-events:none}
+#gift{width:8.6cqw;height:8.6cqw}
 #pos{margin-left:auto;font-size:4.7cqw;white-space:nowrap}
 #sound,.seat,.pill,#actions button{border:2.5px solid var(--ink);box-shadow:var(--edge);background:var(--blue);border-radius:50%}
 #sound{width:9cqw;height:9cqw;display:grid;place-items:center}
@@ -55,7 +56,7 @@ h1,h2,p{margin:0}
 .row,.wish{display:flex;align-items:center;gap:1cqw;margin:1.1cqw 2cqw;background:var(--paper);border:2px solid #07040f;padding:.75cqw 1.3cqw;border-radius:3cqw;box-shadow:0 2px 0 #00133377}
 .row{height:13cqw;font-size:3.95cqw;letter-spacing:-.05em}
 .row label{width:29%;text-align:left}
-.row i{width:11%;border-radius:30%;mix-blend-mode:multiply}
+.stat-icon{width:11%;height:100%}
 input[type=range]{width:38%;flex:1;height:100%;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer;margin:0}
 input[type=range]::-webkit-slider-runnable-track{background:var(--blue);height:3.4cqw;border:2px solid #06040a;border-radius:2cqw}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;background:linear-gradient(#fff487,#ffeb00,#ff9e00);border:2px solid #000;border-radius:50%;box-shadow:var(--edge);width:7cqw;height:7cqw;margin-top:calc(-1.8cqw - 2px)}
@@ -64,7 +65,8 @@ input[type=range]::-moz-range-thumb{background:gold;border-radius:50%;height:6cq
 input[type=number]{width:15%;border-radius:2cqw;text-align:center;border:2px solid #000;padding:.85cqw 0;font-size:max(16px,4cqw);appearance:textfield;-moz-appearance:textfield}
 input::-webkit-inner-spin-button{appearance:none}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1cqw;padding:0 1.2cqw 2cqw}
-.tile,.wish{position:relative;overflow:hidden}
+.tile,.wish{position:relative}
+.tile{overflow:hidden}
 .tile{border:2px solid var(--ink);border-radius:3cqw;background:linear-gradient(#e3eeff,#b9ceff);box-shadow:0 2px 0 #334;display:flex;align-items:center;flex-direction:column}
 .tile i{width:100%;height:20.8cqw}
 .tile b,.person b{background:linear-gradient(#fff852,#ffd400);border:2px solid var(--ink);border-radius:5cqw;font-size:3.4cqw;letter-spacing:-.05em;line-height:1.02;z-index:1;display:grid;place-items:center;width:97%;min-height:7.9cqw;padding:.3cqw;margin:-.7cqw 0 .45cqw}
@@ -72,8 +74,9 @@ input::-webkit-inner-spin-button{appearance:none}
 .tile[aria-pressed=true],.wish[aria-pressed=true]{background:linear-gradient(#e9ff76,#95ed00);box-shadow:0 0 0 .48cqw #a3ff00}
 .tile[aria-pressed=true]:after,.wish[aria-pressed=true]:after{content:"✓";font:1000 6cqw/1.15 Arial;background:var(--green);color:white;text-shadow:1px 1px 1px #000}
 .stack{padding-bottom:1cqw}
-.wish{text-align:left;gap:1.7cqw;height:17cqw;width:calc(100% - 4cqw);padding-right:10cqw;line-height:1.03;font-size:4.3cqw;letter-spacing:-.04em}
-.wish i{width:31%;border-radius:20%;mix-blend-mode:multiply}
+.wish{text-align:left;gap:1.7cqw;min-height:17cqw;width:calc(100% - 4cqw);padding-right:10cqw;line-height:1.03;font-size:4.3cqw;letter-spacing:-.04em}
+.wish-icon{width:32%;height:14cqw}
+.wish>div{min-width:0;flex:1}
 .wish small{display:block;font:700 3.3cqw/1.05 Arial;letter-spacing:-.02em;margin-top:.6cqw}
 .wish:after{top:50%;transform:translateY(-50%);right:1cqw;border-radius:1.8cqw;text-align:center}
 .plane{background:#604e93}
@@ -117,3 +120,4 @@ dialog .pill{width:100%;font-size:25px;height:53px}
 #red:after{inset:0;width:100%;height:100%}
 #red:active{background:#ffad324d}
 #status:not(:empty){border-radius:3cqw;background:#071e48;padding:2cqw}
+
