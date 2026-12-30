@@ -4,8 +4,6 @@
 
 <h1 align="center">Ме-е-е… А ты настойчивый.</h1>
 
-<p align="center">Исходного кода страницы тебе было мало?</p>
-
 <p align="center">
   🏆 <strong>Достижение разблокировано</strong><br>
   <strong>🍅 Сеньор Помидор</strong>
