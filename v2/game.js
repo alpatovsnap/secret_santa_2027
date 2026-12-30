@@ -56,7 +56,7 @@ async function sync(){
  let ok=false;
  try{
  if(!invite)throw Error('403');
- const res=await fetch('https://script.google.com/macros/s/AKfycbyWhT3nfES4LuERJXQRESl5S7Q4S5KI23m_0UUSHTR2C3LCQz7QKH6ASeNHp3wQcIFc/exec',{method:'POST',signal:ctrl.signal,credentials:'omit',body:JSON.stringify({...item,invite,id:session.id,version:session.version})});
+ const res=await fetch('https://script.google.com/macros/s/AKfycbyWhT3nfES4LuERJXQRESl5S7Q4S5KI23m_0UUSHTR2C3LCQz7QKH6ASeNHp3wQcIFc/exec',{method:'POST',signal:ctrl.signal,credentials:'omit',body:JSON.stringify({...item,edition:2,invite,id:session.id,version:session.version})});
  if(!res.ok)throw Error(String(res.status));
  const data=await res.json();if(data.error)throw Error(String(data.error));
  if(session!==s)return;
