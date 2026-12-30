@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id);
 const titles=['Создание персонажа','Экстренная эвакуация','Сделка с джинном','Рейс №2027','Красная кнопка'];
 const attr={intelligence:'Интеллект',looks:'Физическая привлекательность',luck:'Удача',charisma:'Харизма',money:'Финансовое благополучие',calm:'Психическая стабильность',sleep:'Способность высыпаться'};
-const items=['🌯 Шаурма','🐏 Барашек','🪚 Бензопила','🛏️ Подушка','🔴 Красная кнопка','🥃 Бутылка коньяка','📖 Сборник анекдотов 2007 года','🎈 Надувная женщина','🖼️ Икона','🔋 Пауэрбанк','🛍️ Пакет с пакетами','🔮 Неизвестный артефакт'];
+const items=['🌯 Шаурма','🐏 Барашек','🪚 Бензопила','🛏️ Подушка','🔴 Красная кнопка','🥃 Бутылка коньяка','📖 Сборник анекдотов 2007 года','🧻 Рулон туалетной бумаги','📜 Диплом о высшем образовании','🔋 Пауэрбанк','🛍️ Пакет с пакетами','🔮 Неизвестный артефакт'];
 const powers=['Ты бессмертен, но каждую ночь за тобой охотится одна и та же утка.','Ты невероятно богат, но все знают историю твоего браузера.','Ты умеешь летать, но исключительно лёжа на спине.','Ты читаешь мысли, но не умеешь это отключать.','Ты можешь телепортироваться, но каждый раз оказываешься голым.','Ты можешь возвращаться в прошлое, но только в 2007 год.'];
 const people=[
 ['Бабушка с варёными яйцами','Уже почистила тебе два. Отказа не принимает.'],
@@ -100,14 +100,14 @@ function button(parent,label,fn,cls=''){let b=document.createElement('button');b
 function selected(b,on){b.setAttribute('aria-pressed',String(on))}
 function hint(t){$('hint').textContent=t}
 function update(){ $('err').textContent='';persist() }
-const frame={'jingle-cover':[840,1260],'lamb-finish':[840,1050],'lamb-icons':[280,280],inventory:[1086,1448],start:[1260,1248],bag:[1254,1254],flight:[909,1731],seats:[1024,1536],end:[1254,1254],'lamb-comic':[1254,1254]};
+const frame={'jingle-cover':[840,1260],'lamb-finish':[840,1050],'lamb-icons':[280,280],inventory:[1086,1448],papers:[560,280],start:[1260,1248],bag:[1254,1254],flight:[909,1731],seats:[1024,1536],end:[1254,1254],'lamb-comic':[1254,1254]};
 // Draw an illustration from the original artwork atlas. All controls are native HTML.
 function art(file,x,y,w,h,alt='',cls=''){
  const [W,H]=frame[file];
  return '<i class="art '+cls+'" '+(alt?'role="img" aria-label="'+alt+'"':'aria-hidden="true"')+' style="aspect-ratio:'+w+'/'+h+';background-image:url('+file+'.webp);background-size:'+W/w*100+'% '+H/h*100+'%;background-position:'+(W===w?0:x/(W-w)*100)+'% '+(H===h?0:y/(H-h)*100)+'%"></i>'
 }
 const names=['Интеллект','Внешность','Удача','Харизма','Деньги','Спокойствие','Сон'];
-const things=['Шаурма','Барашек','Бензопила','Подушка','Красная кнопка','Коньяк','Анекдоты 2007 года','Надувная женщина','Икона','Пауэрбанк','Пакет с пакетами','Неизвестный артефакт'];
+const things=['Шаурма','Барашек','Бензопила','Подушка','Красная кнопка','Коньяк','Анекдоты 2007 года','Туалетная бумага','Диплом','Пауэрбанк','Пакет с пакетами','Неизвестный артефакт'];
 const wishIcons=['immortal','wealth','flying','telepathy','teleport','past'];
 const labels=['Бессмертие','Богатство','Полёт','Чтение мыслей','Телепортация','Прыжок в прошлое'];
 const catches=['Каждую ночь за тобой охотится одна и та же утка','Все видят историю твоего браузера','Только лёжа на спине','Отключить нельзя','Каждый раз без одежды','Только в 2007 год'];
@@ -303,6 +303,12 @@ function stats(v,a){
  row.querySelector('label').onclick=e=>{e.preventDefault();$('who').textContent=label;$('desc').textContent='Выделено очков — '+a[k];$('portrait').innerHTML='';$('dialog').showModal()};number.onblur=()=>number.value=a[k];number.onfocus=()=>number.select();$('body').append(row)
  });left()
 }
+function itemArt(id){
+ if(id===2)return art('lamb-icons',0,0,280,280);
+ if(id===8||id===9)return art('papers',(id-8)*280,0,280,280);
+ const i=id-1;
+ return art('inventory',362*(i%3),362*Math.floor(i/3),362,362)
+}
 function choose(v,n,a){
  const bag=n===2,limit=bag?3:2;
  v.innerHTML=art('bag',bag?4:631,60,619,252,titles[n-1])+'<div class="strip">'+(bag?'Возьми с собой три предмета':'Выбери два желания')+'</div><div id="hint" class="count" aria-live="polite"></div><div id="body" class="'+(bag?'grid':'stack')+'"></div>';
@@ -312,7 +318,7 @@ function choose(v,n,a){
  if(a.includes(id))a.splice(a.indexOf(id),1);else if(a.length<limit)a.push(id);else{$('err').textContent='Сначала сними один из выбранных вариантов.';return}
  selected(b,a.includes(id));count();update()
  },bag?'tile':'wish');
- b.innerHTML=bag?(i===1?art('lamb-icons',0,0,280,280):art('inventory',362*(i%3),362*Math.floor(i/3),362,362))+'<b>'+label+'</b>':'<img class="wish-icon" alt="" src="icons/'+wishIcons[i]+'.webp"><div>'+label+'<small>'+catches[i]+'</small></div>';
+ b.innerHTML=bag?itemArt(id)+'<b>'+label+'</b>':'<img class="wish-icon" alt="" src="icons/'+wishIcons[i]+'.webp"><div>'+label+'<small>'+catches[i]+'</small></div>';
  b.title=bag?items[i].slice(items[i].indexOf(' ')+1):powers[i];b.setAttribute('aria-label',b.title);selected(b,a.includes(id))
  });count()
 }
@@ -353,7 +359,7 @@ function render(){
  if(n===1)stats(v,a);else if(n===2||n===3)choose(v,n,a);else if(n===4)plane(v);else press(v)
  }
  showStatus();
- const f=[['lamb-comic'],['bag','inventory','lamb-icons'],[],['flight','seats'],['end','lamb-finish'],[]][n]||[];for(const image of f){const preload=new Image();preload.src=image+'.webp'}
+ const f=[['lamb-comic'],['bag','inventory','lamb-icons','papers'],[],['flight','seats'],['end','lamb-finish'],[]][n]||[];for(const image of f){const preload=new Image();preload.src=image+'.webp'}
 }
 function save(){
  const n=s.step,[stats,stuff,magic,seat]=s.answers;
