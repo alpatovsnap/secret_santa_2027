@@ -515,7 +515,7 @@ function plane(v){
 let stopRedGame;
 function end(v){
  const c=s.answers[4];
- v.innerHTML=art('end',631,64,619,173,'Ответы получены','titleArt').replace('<i ','<i id="endTitle" hidden ')+'<div id="unsent" class="strip"></div>'+art('lamb-finish',0,0,840,1050,'Санта и барашек с конвертом')+'<div class="strip"><span id="finalName"></span>сканер снова работает!<small>'+(c?'На первые сто тысяч барашек купил удлинитель.':'Барашек сдал кнопку в ломбард и купил удлинитель.')+' Всё это время Санта мог просто включить сканер в соседнюю розетку.</small><p style="margin-top:2cqw">Результат узнаешь 31 декабря</p></div><div id="receipt" role="status"></div>';
+ v.innerHTML=art('end',631,64,619,173,'Ответы получены','titleArt').replace('<i ','<i id="endTitle" hidden ')+'<div id="unsent" class="strip"></div>'+art('lamb-finish',0,0,840,1050,'Санта и барашек с конвертом')+'<div class="strip"><span id="finalName"></span>сканер снова работает!<small>'+(c?'На первые сто тысяч барашек купил удлинитель.':'Барашек сдал кнопку в ломбард и купил удлинитель.')+' Всё это время Санта мог просто включить сканер в соседнюю розетку.</small><p style="margin-top:2cqw">Результат узнаешь 1 января</p></div><div id="receipt" role="status"></div>';
  $('finalName').textContent=s.name.slice(0,24)+', ';$('finalName').style.overflowWrap='anywhere'
 }
 function render(){
