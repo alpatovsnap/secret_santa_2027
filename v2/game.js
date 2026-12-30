@@ -631,10 +631,8 @@ function render(){
  prepareArt(n,s.story);
  $('pos').textContent=n===0?'':n===6?'Финал':n+' из 5';
  nav.replaceChildren();v.className='';$('err').textContent='';$('copy').hidden=true;$('note').textContent='';
- $('reset').hidden=!n;
- $('mode').textContent=demo?'Демоверсия · без отправки':!n?
-  (personal?'Приглашение №'+personal[1]+'. ':'')+'Имя персонажа и ответы сохраняются в Google Таблице организатора. Для проверки повторов игра передаёт код приглашения и случайный код браузера.':
-  'Полный джингл беллс · 2027';
+ $('meta').hidden=n===0;
+ $('mode').textContent=demo?'Демоверсия · без отправки':'Полный джингл беллс · 2027';
  if(!n)start(v);else if(n===6)end(v);else if(s.story)scene(v,n);
  else{
  controls(n===5?'Завершить':'Дальше',save,()=>{
