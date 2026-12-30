@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id);
 const titles=['Создание персонажа','Экстренная эвакуация','Сделка с джинном','Рейс №2027','Красная кнопка'];
 const attr={intelligence:'Интеллект',looks:'Физическая привлекательность',luck:'Удача',charisma:'Харизма',money:'Финансовое благополучие',calm:'Психическая стабильность',sleep:'Способность высыпаться'};
-const items=['🌯 Шаурма','🪿 Гусь','🪚 Бензопила','🛏️ Подушка','🔴 Красная кнопка','🥃 Бутылка коньяка','📖 Сборник анекдотов 2007 года','🎈 Надувная женщина','🖼️ Икона','🔋 Пауэрбанк','🛍️ Пакет с пакетами','🔮 Неизвестный артефакт'];
+const items=['🌯 Шаурма','🐏 Барашек','🪚 Бензопила','🛏️ Подушка','🔴 Красная кнопка','🥃 Бутылка коньяка','📖 Сборник анекдотов 2007 года','🎈 Надувная женщина','🖼️ Икона','🔋 Пауэрбанк','🛍️ Пакет с пакетами','🔮 Неизвестный артефакт'];
 const powers=['Ты бессмертен, но каждую ночь за тобой охотится одна и та же утка.','Ты невероятно богат, но все знают историю твоего браузера.','Ты умеешь летать, но исключительно лёжа на спине.','Ты читаешь мысли, но не умеешь это отключать.','Ты можешь телепортироваться, но каждый раз оказываешься голым.','Ты можешь возвращаться в прошлое, но только в 2007 год.'];
 const people=[
 ['Бабушка с варёными яйцами','Уже почистила тебе два. Отказа не принимает.'],
@@ -100,14 +100,14 @@ function button(parent,label,fn,cls=''){let b=document.createElement('button');b
 function selected(b,on){b.setAttribute('aria-pressed',String(on))}
 function hint(t){$('hint').textContent=t}
 function update(){ $('err').textContent='';persist() }
-const frame={inventory:[1086,1448],start:[1260,1248],bag:[1254,1254],flight:[909,1731],seats:[1024,1536],end:[1254,1254],comic:[1254,1254]};
+const frame={'lamb-cover':[840,1260],'lamb-finish':[840,1050],'lamb-icons':[280,280],inventory:[1086,1448],start:[1260,1248],bag:[1254,1254],flight:[909,1731],seats:[1024,1536],end:[1254,1254],'lamb-comic':[1254,1254]};
 // Draw an illustration from the original artwork atlas. All controls are native HTML.
 function art(file,x,y,w,h,alt='',cls=''){
  const [W,H]=frame[file];
  return '<i class="art '+cls+'" '+(alt?'role="img" aria-label="'+alt+'"':'aria-hidden="true"')+' style="aspect-ratio:'+w+'/'+h+';background-image:url('+file+'.webp);background-size:'+W/w*100+'% '+H/h*100+'%;background-position:'+(W===w?0:x/(W-w)*100)+'% '+(H===h?0:y/(H-h)*100)+'%"></i>'
 }
 const names=['Интеллект','Внешность','Удача','Харизма','Деньги','Спокойствие','Сон'];
-const things=['Шаурма','Гусь','Бензопила','Подушка','Красная кнопка','Коньяк','Анекдоты 2007 года','Надувная женщина','Икона','Пауэрбанк','Пакет с пакетами','Неизвестный артефакт'];
+const things=['Шаурма','Барашек','Бензопила','Подушка','Красная кнопка','Коньяк','Анекдоты 2007 года','Надувная женщина','Икона','Пауэрбанк','Пакет с пакетами','Неизвестный артефакт'];
 const labels=['Бессмертие','Богатство','Полёт','Чтение мыслей','Телепортация','Прыжок в прошлое'];
 const catches=['Каждую ночь за тобой охотится одна и та же утка','Все видят историю твоего браузера','Только лёжа на спине','Отключить нельзя','Каждый раз без одежды','Только в 2007 год'];
 const passengers=['Бабушка','Провидец','Клоун','Десантник','Ты в 14 лет','Знаток истории','Ребёнок','Гусь','Криптомиллионер','Твоя копия','Паникёр','Пилот','Стендапер','Телепат','Дед Мороз','Мужик с рыбой'];
@@ -137,23 +137,23 @@ function story(n){
  const [stats,bag,wishes,seat]=s.answers;
  const best=Object.values(stats).indexOf(Math.max(...Object.values(stats)));
  const comments=['Умнее меня. Неприятно.','Сканер попросил твой номер.','Лотерейный билет купишь на обратном пути.','Тебя уже выбрали старостой.','Даже у меня столько нет.','Почему так спокойно?!','Я тоже хочу высыпаться.'];
- const packed=bag.includes(2)?'Гусь едет в ручной клади. Сам выбрал место.':'Гуся с собой не взяли. Он записался в экипаж.';
- const magic=wishes.includes(3)?'Летать ты теперь умеешь. Но тащить на животе Санту и гуся двенадцать часов?':wishes.includes(5)?'Телепортация сработала. Одежда улетела в Пензу.':'Санта спросил, как теперь попасть домой.';
- const flight=['Бабушка выдала два яйца и назначила тебя вторым пилотом.','Клоун написал в блокноте «Пора» и указал на кабину.','Тебе в 14 лет очень хочется узнать, сколько ты зарабатываешь.','Гусь оставил тебе свой талон и ушёл в кабину.','Твоя копия уже взяла на твоё имя кредит.','Пилот дочитал инструкцию и тихо пересел к окну.','Телепат говорит, что ты уже знаешь, что сейчас случится.','Дед Мороз просит не трогать ничего красного.'];
+ const packed=bag.includes(2)?'Барашек прошёл как ручная кладь. Рога — за доплату.':'Барашка с собой не взяли. Он надел галстук и прошёл как член экипажа.';
+ const magic=wishes.includes(3)?'Летать ты теперь умеешь. Но тащить на животе Санту и барашка двенадцать часов?':wishes.includes(5)?'Телепортация сработала. Одежда улетела в Пензу.':'Санта спросил, как теперь попасть домой.';
+ const flight=['Бабушка выдала два яйца и назначила тебя вторым пилотом.','Клоун написал в блокноте «Пора» и указал на кабину.','Тебе в 14 лет очень хочется узнать, сколько ты зарабатываешь.','Гусь протянул тебе посадочный талон. На обороте нацарапано «А барашек умеет летать?»','Твоя копия уже взяла на твоё имя кредит.','Пилот дочитал инструкцию и тихо пересел к окну.','Телепат говорит, что ты уже знаешь, что сейчас случится.','Дед Мороз просит не трогать ничего красного.'];
  return [
- ['Гусь, не трогай!', 'Главный талант — '+names[best].toLowerCase()+'. '+comments[best], 'Пока Санта печатал твой портрет, гусь выдернул вилку. Вместо портрета на экране замигало «Конец света». До взрыва Земли — 60 секунд!', 'Собрать вещи'],
+ ['Осторожно, рога!', 'Главный талант — '+names[best].toLowerCase()+'. '+comments[best], 'Пока Санта печатал твой портрет, барашек зацепил провод рогом и выдернул вилку. Вместо портрета на экране замигало «Конец света». До взрыва Земли — 60 секунд!', 'Собрать вещи'],
  ['Лишний багаж',packed+' В чемодане Санты он нашёл лампу и протёр её носком.', '«У вас два желания, — зевнул джинн. — Мелкий шрифт я бы на вашем месте прочитал».','Загадать'],
- ['Рейс домой',magic,'«Ну ладно, самолёт за мой счёт», — сказал джинн. Гусь тут же предъявил права на управление трактором.','Выбрать место'],
- ['Говорит капитан!',flight[seat-1], '«Га!» — объявил гусь. В кабине загорелась кнопка. '+(bag.includes(5)?'Погоди. Это же твоя кнопка из багажа!':'На ней мелко написано «Премия за риск».') ,'К кнопке']
+ ['Рейс домой',magic,'«Ну ладно, самолёт за мой счёт», — сказал джинн. Барашек поправил очки и предъявил права на трактор. Его взяли пилотом.','Выбрать место'],
+ ['Говорит капитан!',flight[seat-1], '«Ме-е-ягкой посадки!» — объявил барашек. В кабине загорелась кнопка. '+(bag.includes(5)?'Погоди. Это же твоя кнопка из багажа!':'На ней мелко написано «Премия за риск».') ,'К кнопке']
  ][n-2]
 }
 function scene(v,n){
  const [title,p1,p2,go]=story(n),i=n-2;
- v.innerHTML='<div class="story"><div style="position:relative">'+art('comic',3+i%2*627,3+Math.floor(i/2)*627,621,621)+'<h1 class="heading">'+title+'</h1></div><div class="bubble"><p>'+p1+'</p><p>'+p2+'</p></div></div>';
+ v.innerHTML='<div class="story"><div style="position:relative">'+art('lamb-comic',3+i%2*627,3+Math.floor(i/2)*627,621,621)+'<h1 class="heading">'+title+'</h1></div><div class="bubble"><p>'+p1+'</p><p>'+p2+'</p></div></div>';
  controls(go,()=>move(n),()=>move(n-1))
 }
 function start(v){
- v.innerHTML=art('start',4,60,620,905,'Тайный Санта 2027. Сканер личности')+'<div class="paper"><h1>Кто ты на самом деле?</h1>Санта собрал сканер личности.<br>Гусь вызвался его испытать. На тебе.<br><input id="name" aria-label="Имя или псевдоним" placeholder="Имя или псевдоним" autocomplete="off" maxlength="60"></div>';
+ v.innerHTML=art('lamb-cover',0,0,840,1260,'Тайный Санта 2027. Санта и барашек в очках с рыжей бородой у сканера личности')+'<div class="paper"><h1>Кто ты на самом деле?</h1>Санта собрал сканер личности.<br>Барашек вызвался его испытать. На тебе.<br><input id="name" aria-label="Имя или псевдоним" placeholder="Имя или псевдоним" autocomplete="off" maxlength="60"></div>';
  const name=$('name');name.value=s.name;
  const go=()=>{s.name=name.value.trim();if(!s.name){$('err').textContent='Введи имя или псевдоним.';name.focus();return}move(1)};
  controls('Начать тест',go);
@@ -181,7 +181,7 @@ function choose(v,n,a){
  if(a.includes(id))a.splice(a.indexOf(id),1);else if(a.length<limit)a.push(id);else{$('err').textContent='Сначала сними один из выбранных вариантов.';return}
  selected(b,a.includes(id));count();update()
  },bag?'tile':'wish');
- b.innerHTML=bag?art('inventory',362*(i%3),362*Math.floor(i/3),362,362)+'<b>'+label+'</b>':art('bag',652,[449,562,678,791,900,1016][i],182,85)+'<div>'+label+'<small>'+catches[i]+'</small></div>';
+ b.innerHTML=bag?(i===1?art('lamb-icons',0,0,280,280):art('inventory',362*(i%3),362*Math.floor(i/3),362,362))+'<b>'+label+'</b>':art('bag',652,[449,562,678,791,900,1016][i],182,85)+'<div>'+label+'<small>'+catches[i]+'</small></div>';
  b.title=bag?items[i].slice(items[i].indexOf(' ')+1):powers[i];b.setAttribute('aria-label',b.title);selected(b,a.includes(id))
  });count()
 }
@@ -202,12 +202,12 @@ function plane(v){
 function press(v){
  v.innerHTML=art('end',4,62,619,281,'Красная кнопка. Каждое нажатие приносит 100 000 рублей, но один случайный человек тебя возненавидит.')+'<div class="console">'+art('end',4,343,619,466)+'<button id="red" aria-label="Нажать красную кнопку"></button></div><div class="machine"><div id="sum" aria-live="polite"></div><div class="scores"><div>Нажатий<b id="clicks"></b></div><div>Новых врагов<b id="enemies"></b></div></div><div id="quip"></div></div>';
  const money=()=>{const c=s.answers[4];$('sum').textContent=(c*100000).toLocaleString('ru-RU')+' ₽';$('sum').style.fontSize=c>999?'6.5cqw':'';$('clicks').textContent=$('enemies').textContent=c;
- $('quip').textContent=!c?'Можно уйти с нулём':c===1?'Санта молча убрал тебя из друзей.':c<5?'Гусь тоже начал нервничать.':c<10?'У врагов уже есть общий чат.':'Они выбирают дату корпоратива.'};
+ $('quip').textContent=!c?'Можно уйти с нулём':c===1?'Санта молча убрал тебя из друзей.':c<5?'Барашек нервно теребит бороду.':c<10?'У врагов уже есть общий чат.':'Они выбирают дату корпоратива.'};
  $('red').onclick=()=>{s.answers[4]++;chirp(330,.22,67);money();update()};money()
 }
 function end(v){
  const c=s.answers[4];
- v.innerHTML=art('end',631,64,619,173,'Ответы получены','titleArt').replace('<i ','<i id="endTitle" hidden ')+'<div id="unsent" class="strip"></div>'+art('end',631,240,619,769,'Санта и гусь с конвертом')+'<div class="strip"><span id="finalName"></span>сканер снова работает!<small>'+(c?'На первые сто тысяч гусь купил удлинитель.':'Гусь сдал кнопку в ломбард и купил удлинитель.')+' Всё это время Санта мог просто включить сканер в соседнюю розетку.</small><p style="margin-top:2cqw">Результат узнаешь 31 декабря</p></div><div id="receipt" role="status"></div>';
+ v.innerHTML=art('end',631,64,619,173,'Ответы получены','titleArt').replace('<i ','<i id="endTitle" hidden ')+'<div id="unsent" class="strip"></div>'+art('lamb-finish',0,0,840,1050,'Санта и барашек с конвертом')+'<div class="strip"><span id="finalName"></span>сканер снова работает!<small>'+(c?'На первые сто тысяч барашек купил удлинитель.':'Барашек сдал кнопку в ломбард и купил удлинитель.')+' Всё это время Санта мог просто включить сканер в соседнюю розетку.</small><p style="margin-top:2cqw">Результат узнаешь 31 декабря</p></div><div id="receipt" role="status"></div>';
  $('finalName').textContent=s.name.slice(0,24)+', ';$('finalName').style.overflowWrap='anywhere'
 }
 function render(){
@@ -222,7 +222,7 @@ function render(){
  if(n===1)stats(v,a);else if(n===2||n===3)choose(v,n,a);else if(n===4)plane(v);else press(v)
  }
  showStatus();
- const f=[['comic'],['bag','inventory'],[],['flight','seats'],['end'],[]][n]||[];for(const image of f){const preload=new Image();preload.src=image+'.webp'}
+ const f=[['lamb-comic'],['bag','inventory','lamb-icons'],[],['flight','seats'],['end','lamb-finish'],[]][n]||[];for(const image of f){const preload=new Image();preload.src=image+'.webp'}
 }
 function save(){
  const n=s.step,[stats,stuff,magic,seat]=s.answers;
@@ -234,3 +234,4 @@ function save(){
 }
 $('reset').onclick=()=>{if(confirm(demo?"Начать с нуля?":queue().length?'Есть неотправленные ответы. Удалить их и начать заново?':'Начать новое прохождение? Уже отправленные ответы останутся у организатора.')){s=fresh();warning='';attempts=0;clearTimeout(timerID);persist();render();scrollTo(0,0)}};
 render();sync()
+
