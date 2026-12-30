@@ -292,6 +292,39 @@ function evacuationEgg(stats,bag,sessionId){
  const [key,value,item,title,joke]=matches[parseInt(sessionId.slice(-8),16)%matches.length];
  return {key,value,item,title,joke};
 }
+// Keys use the two original wish IDs, sorted without changing the saved answer.
+const wishAwards={
+ '12':['Вечный спонсор','Суд обязал тебя выплачивать утке пожизненное содержание.','Утка медленно перечитала твоё первое желание.'],
+ '13':['План был хорош','Ты поднялся на высоту 10 000 метров. Слева послышалось тяжёлое дыхание.','— Я вообще-то тоже птица.'],
+ '14':['Профессиональное выгорание','Ты впервые прочитал мысли утки.','«Господи, хоть бы он сегодня пораньше лёг. Мне завтра в семь».'],
+ '15':['От тебя не убежишь','Ты голышом телепортировался на необитаемый остров.','Утка молча протянула тебе плавки.'],
+ '16':['Эффект бабочки','В 2007 году ты вспомнил, как отнял кусок хлеба у маленького утёнка.','А-а-а-а. Вот оно что.'],
+ '23':['Бизнес-класс','Первые три запроса новоиспечённого миллиардера', ['Купить остров','Где мой остров','Как посмотреть вниз']],
+ '24':['Семейная тайна','«Да мы все такое иногда гуглим», — подумала мама.','Лучше бы ты не умел читать мысли.'],
+ '25':['Голый король','Состояние — 14 миллиардов долларов.','Последний поисковый запрос — «можно ли зайти в Пятёрочку в одном пакете».'],
+ '26':['Криптоинвестор','Ты вернулся в 2007 год. История браузера', ['Купить биткоин','Когда появится биткоин','Чем заняться два года']],
+ '34':['Неопознанный летающий объект','Ты летишь над Пензой и слышишь, как весь город по очереди думает…','«Пакет… Шарик… Да нет, вон ноги».'],
+ '35':['Воздушный эксгибиционист','Ты телепортировался в небо и полетел на спине. С земли всё выглядело вполне прилично.','А вот пассажиры рейса Пенза — Москва запомнят тебя надолго.'],
+ '36':['Сенсация на REN TV','В 2007 году тебя сняли на Nokia в разрешении 176×144.','Теперь ты главный аргумент в пользу существования внеземных цивилизаций.'],
+ '45':['Неожиданный участник','Ты голым появился посреди рабочего совещания.','Восемь человек одновременно подумали «Слава богу, хоть что-то интересное».'],
+ '46':['Незакрытый гештальт','Ты вернулся в 2007 год и наконец прочитал мысли человека, который написал тебе в аське «ясно».','Там было ещё на три страницы.'],
+ '56':['Верните мой 2007-й','Ты появился абсолютно голым на сходке эмо.','Тебе выдали чёлку. Теперь хотя бы лицо прикрыто.']
+};
+function wishAchievement(v,wishes){
+ const ids=wishes.slice().sort((a,b)=>a-b);
+ const [title,setup,punchline]=wishAwards[ids.join('')];
+ const cards=ids.map(id=>'<div class="wish-card"><img class="wish-icon" alt="" src="icons/'+wishIcons[id-1]+'.webp"><span>'+labels[id-1]+'</span></div>');
+ const ending=Array.isArray(punchline)
+   ?'<ol class="search-log">'+punchline.map(q=>'<li>'+q+'</li>').join('')+'</ol>'
+   :'<p class="punchline">'+punchline+'</p>';
+ $('pos').textContent='3 из 5';
+ v.innerHTML='<div class="story reveal">'+
+   '<div class="award magic-award"><div class="earned">Достижение получено!</div>'+
+   '<div class="wish-pair">'+cards.join('<b aria-hidden="true">+</b>')+'</div></div>'+
+   '<h1 class="heading">'+title+'</h1>'+
+   '<div class="bubble"><p>'+setup+'</p>'+ending+'</div></div>';
+ controls('Дальше',()=>move(4,'flight'),()=>move(3))
+}
 function story(n){
  const [,bag,wishes,seat]=s.answers;
  const packed=bag.includes(2)?'Барашек прошёл как ручная кладь. Рога — за доплату.':'Барашка с собой не взяли. Он надел галстук и прошёл как член экипажа.';
@@ -306,6 +339,7 @@ function story(n){
 }
 function scene(v,n){
  if(n===2&&s.story!=='scanner')return characterScene(v,s.answers[0]);
+ if(n===4&&s.story!=='flight')return wishAchievement(v,s.answers[2]);
  const [title,p1,p2,go]=story(n),i=n-2;
  const egg=n===3&&evacuationEgg(s.answers[0],s.answers[1],s.id);
  if(egg&&s.story!=='genie'){
@@ -321,7 +355,7 @@ function scene(v,n){
    return controls('Дальше',()=>move(3,'genie'),()=>move(2))
  }
  v.innerHTML='<div class="story"><div style="position:relative">'+art('lamb-comic',3+i%2*627,3+Math.floor(i/2)*627,621,621)+'<h1 class="heading">'+title+'</h1></div><div class="bubble"><p>'+p1+'</p><p>'+p2+'</p></div></div>';
- controls(go,()=>move(n),()=>n===2||egg?move(n,true):move(n-1))
+ controls(go,()=>move(n),()=>n===2||egg||n===4?move(n,true):move(n-1))
 }
 function start(v){
  v.innerHTML=art('jingle-cover',0,0,840,1260,'Полный джингл беллс 2027. Санта и барашек в очках с рыжей бородой у сканера личности')+'<div class="paper"><h1>Кто ты на самом деле?</h1>Санта собрал сканер личности.<br>Барашек вызвался его испытать. На тебе.<br><input id="name" aria-label="Имя или псевдоним" placeholder="Имя или псевдоним" autocomplete="off" maxlength="60"></div>';
@@ -398,6 +432,7 @@ function render(){
  controls(n===5?'Завершить':'Дальше',save,()=>{
    if(n===2)return move(2,'scanner');
    if(n===3)return move(3,'genie');
+   if(n===4)return move(4,'flight');
    move(n-1)
  });
  if(n===1)stats(v,a);else if(n===2||n===3)choose(v,n,a);else if(n===4)plane(v);else press(v)
