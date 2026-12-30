@@ -131,6 +131,10 @@ dialog .pill{width:100%;font-size:25px;height:53px}
 .loot{display:flex;align-items:center;justify-content:center;padding:11cqw 0 15cqw}
 .award{padding:4cqw 0 14cqw}
 .magic-award{background:radial-gradient(ellipse at 50% 49%,#fff5b0 0%,#ed78ff80 36%,transparent 73%),repeating-conic-gradient(#9042df 0deg 10deg,#6526b5 10deg 20deg)}
+.flight-award{background:radial-gradient(ellipse at 50% 49%,#fff5b0 0%,#6bfaff88 36%,transparent 73%),repeating-conic-gradient(#09acc9 0deg 10deg,#0877ac 10deg 20deg)}
+.flight-award .wish-card{overflow:hidden;padding:0;box-shadow:0 0 0 .85cqw #ffd22c,0 1.8cqw #00345a99}
+.flight-award .wish-card span{margin:0;border-radius:0;font-size:3.75cqw}
+.flight-award .wish-pair b{background:var(--blue);font-size:6.5cqw}
 .wish-pair{display:flex;align-items:center;justify-content:center;position:relative;gap:4cqw;padding:7cqw 0 6cqw}
 .wish-card{width:44cqw;padding:2.4cqw 1cqw 0;border:.7cqw solid var(--ink);border-radius:4cqw;background:var(--paper);box-shadow:inset 0 0 0 1.15cqw #ffd22c,0 1.5cqw #32065999;transform:rotate(-5deg)}
 .wish-card:last-child{transform:rotate(5deg)}
