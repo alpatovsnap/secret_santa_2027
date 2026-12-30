@@ -100,7 +100,7 @@ function button(parent,label,fn,cls=''){let b=document.createElement('button');b
 function selected(b,on){b.setAttribute('aria-pressed',String(on))}
 function hint(t){$('hint').textContent=t}
 function update(){ $('err').textContent='';persist() }
-const frame={'jingle-cover':[840,1260],'lamb-finish':[840,1050],'lamb-icons':[280,280],inventory:[1086,1448],papers:[560,280],start:[1260,1248],bag:[1254,1254],flight:[909,1731],seats:[1024,1536],end:[1254,1254],'lamb-comic':[1254,1254]};
+const frame={'jingle-cover':[840,1260],'lamb-finish':[840,1050],'lamb-icons':[280,280],inventory:[1086,1448],papers:[560,280],start:[1260,1248],banners38:[1254,260],flight:[909,1731],seats:[1024,1536],end:[1254,1254],'lamb-comic':[1254,1254]};
 // Draw an illustration from the original artwork atlas. All controls are native HTML.
 function art(file,x,y,w,h,alt='',cls=''){
  const [W,H]=frame[file];
@@ -108,7 +108,22 @@ function art(file,x,y,w,h,alt='',cls=''){
 }
 const names=['Интеллект','Внешность','Удача','Харизма','Деньги','Спокойствие','Сон'];
 const things=['Шаурма','Барашек','Бензопила','Подушка','Красная кнопка','Коньяк','Анекдоты 2007 года','Туалетная бумага','Диплом','Пауэрбанк','Пакет с пакетами','Неизвестный артефакт'];
-const wishIcons=['immortal','wealth','flying','telepathy','teleport','past'];
+const wishIcons=['immortal','wealth','flying','telepathy','teleport','past'].map(name=>'icons/'+name+'-sm.webp');
+// Keep the thumbnails ready through the genie dialogue, including on a resumed run.
+const wishCache=new Map();
+function warmWishes(){
+ for(const src of ['banners38.webp',...wishIcons]){
+  if(wishCache.has(src))continue;
+  const image=new Image();
+  wishCache.set(src,image);
+  image.onerror=()=>wishCache.delete(src);
+  image.src=src;
+  if(image.decode)image.decode().catch(()=>{});
+ }
+}
+function wishIcon(i){
+ return '<img class="wish-icon" alt="" fetchpriority="high" src="'+wishIcons[i]+'">';
+}
 const labels=['Бессмертие','Богатство','Полёт','Чтение мыслей','Телепортация','Прыжок в прошлое'];
 const catches=['Каждую ночь за тобой охотится одна и та же утка','Все видят историю твоего браузера','Только лёжа на спине','Отключить нельзя','Каждый раз без одежды','Только в 2007 год'];
 const passengers=['Бабушка','Провидец','Клоун','Десантник','Ты в 14 лет','Знаток истории','Ребёнок','Гусь','Криптомиллионер','Твоя копия','Паникёр','Пилот','Стендапер','Телепат','Дед Мороз','Мужик с рыбой'];
@@ -313,7 +328,7 @@ const wishAwards={
 function wishAchievement(v,wishes){
  const ids=wishes.slice().sort((a,b)=>a-b);
  const [title,setup,punchline]=wishAwards[ids.join('')];
- const cards=ids.map(id=>'<div class="wish-card"><img class="wish-icon" alt="" src="icons/'+wishIcons[id-1]+'.webp"><span>'+labels[id-1]+'</span></div>');
+ const cards=ids.map(id=>'<div class="wish-card">'+wishIcon(id-1)+'<span>'+labels[id-1]+'</span></div>');
  const ending=Array.isArray(punchline)
    ?'<ol class="search-log">'+punchline.map(q=>'<li>'+q+'</li>').join('')+'</ol>'
    :'<p class="punchline">'+punchline+'</p>';
@@ -445,14 +460,14 @@ function itemArt(id){
 }
 function choose(v,n,a){
  const bag=n===2,limit=bag?3:2;
- v.innerHTML=art('bag',bag?4:631,60,619,252,titles[n-1])+'<div class="strip">'+(bag?'Возьми с собой три предмета':'Выбери два желания')+'</div><div id="hint" class="count" aria-live="polite"></div><div id="body" class="'+(bag?'grid':'stack')+'"></div>';
+ v.innerHTML=art('banners38',bag?4:631,4,619,252,titles[n-1])+'<div class="strip">'+(bag?'Возьми с собой три предмета':'Выбери два желания')+'</div><div id="hint" class="count" aria-live="polite"></div><div id="body" class="'+(bag?'grid':'stack')+'"></div>';
  const count=()=>hint(a.length+' из '+limit);
  (bag?things:labels).forEach((label,i)=>{
  const id=i+1,b=button($('body'),'',()=>{
  if(a.includes(id))a.splice(a.indexOf(id),1);else if(a.length<limit)a.push(id);else{$('err').textContent='Сначала сними один из выбранных вариантов.';return}
  selected(b,a.includes(id));count();update()
  },bag?'tile':'wish');
- b.innerHTML=bag?itemArt(id)+'<b>'+label+'</b>':'<img class="wish-icon" alt="" src="icons/'+wishIcons[i]+'.webp"><div>'+label+'<small>'+catches[i]+'</small></div>';
+ b.innerHTML=bag?itemArt(id)+'<b>'+label+'</b>':wishIcon(i)+'<div>'+label+'<small>'+catches[i]+'</small></div>';
  b.title=bag?items[i].slice(items[i].indexOf(' ')+1):powers[i];b.setAttribute('aria-label',b.title);selected(b,a.includes(id))
  });count()
 }
@@ -537,7 +552,13 @@ function render(){
  if(n===1)stats(v,a);else if(n===2||n===3)choose(v,n,a);else if(n===4)plane(v);else stopRedGame=redGame.mount(v,s,update,chirp)
  }
  showStatus();
- const f=[['lamb-comic'],['bag','inventory','lamb-icons','papers'],[],['flight','seats'],['end','tvref36','world36','mascot36'],['lamb-finish']][n]||[];for(const image of f){const preload=new Image();preload.src=image+'.webp'}
+ if(n===2||n===3)warmWishes();
+ const f=[['lamb-comic'],['banners38','inventory','lamb-icons','papers'],[],s.story?[]:['flight','seats'],['end','tvref36','world36','mascot36'],['lamb-finish']][n]||[];
+ for(const image of f){
+  const preload=new Image();
+  if(n===3)preload.fetchPriority='low';
+  preload.src=image+'.webp'
+ }
 }
 function save(){
  const n=s.step,[stats,stuff,magic,seat]=s.answers;
