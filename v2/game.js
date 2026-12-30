@@ -247,6 +247,7 @@ function reactionFor(stats,sessionId){
  return result('single',[first.i],ordinary[first.i]);
 }
 function characterScene(v,stats){
+ $('pos').textContent='1 из 5';
  const r=reactionFor(stats,s.id);
  const badges=r.indices.map(i=>{
    const k=traitKeys[i];
@@ -254,17 +255,21 @@ function characterScene(v,stats){
  }).join('');
  const sixSeven=r.type==='67';
  const bonus=sixSeven?'<div class="six-seven" aria-hidden="true"><b>6</b><b>7</b></div>':'';
+ const icon=key=>'<i style="background-image:url(icons/'+key+'.webp)"></i>';
+ const medals=r.indices.length
+   ?r.indices.map(i=>'<div class="medal">'+icon(traitKeys[i])+'</div>').join('')
+   :'<div class="medal balanced">'+traitKeys.map(icon).join('')+'</div>';
  v.innerHTML='<div class="story reveal">'+
-   '<div class="panel">'+art('lamb-comic',3,3,621,621,'Барашек выдернул вилку сканера')+bonus+'</div>'+
+   '<div class="award"><div class="earned">Достижение получено!</div>'+
+   '<div class="medals" aria-hidden="true">'+medals+bonus+'</div></div>'+
    '<h1 class="heading">'+r.title+'</h1>'+
    '<div class="bubble">'+(badges?'<div class="scores-used">'+badges+'</div>':'')+
-   '<p>'+r.joke+'</p><p class="aside">'+r.aside+'</p></div>'+
-   '<div class="plot">Барашек зацепил провод рогом и выдернул вилку. На экране замигало «Конец света».<br><strong>До взрыва Земли — 60 секунд!</strong></div></div>';
+   '<p>'+r.joke+'</p><p class="aside">'+r.aside+'</p></div></div>';
  if(sixSeven&&sound){
    chirp(230,.18,780);
    setTimeout(()=>{if($('view').querySelector('.six-seven'))chirp(820,.24,180)},210);
  }
- controls('Собрать вещи',()=>move(2),()=>move(1))
+ controls('Дальше',()=>move(2,'scanner'),()=>move(1))
 }
 // Each evacuation Easter egg requires both a stat and a packed item (1-based).
 const evacuationEggs=[
@@ -293,13 +298,14 @@ function story(n){
  const magic=wishes.includes(3)?'Летать ты теперь умеешь. Но тащить на животе Санту и барашка двенадцать часов?':wishes.includes(5)?'Телепортация сработала. Одежда улетела в Пензу.':'Санта спросил, как теперь попасть домой.';
  const flight=['Бабушка выдала два яйца и назначила тебя вторым пилотом.','Клоун написал в блокноте «Пора» и указал на кабину.','Тебе в 14 лет очень хочется узнать, сколько ты зарабатываешь.','Гусь протянул тебе посадочный талон. На обороте нацарапано «А барашек умеет летать?»','Твоя копия уже взяла на твоё имя кредит.','Пилот дочитал инструкцию и тихо пересел к окну.','Телепат говорит, что ты уже знаешь, что сейчас случится.','Дед Мороз просит не трогать ничего красного.'];
  return [
+ ['Барашек, стой!', 'Барашек зацепил провод рогом и выдернул вилку. На экране замигало «Конец света».','До взрыва Земли — 60 секунд!','Собрать вещи'],
  ['Лишний багаж',packed+' В чемодане Санты он нашёл лампу и протёр её носком.', '«У вас два желания, — зевнул джинн. — Мелкий шрифт я бы на вашем месте прочитал».','Загадать'],
  ['Рейс домой',magic,'«Ну ладно, самолёт за мой счёт», — сказал джинн. Барашек поправил очки и предъявил права на трактор. Его взяли пилотом.','Выбрать место'],
  ['Говорит капитан!',flight[seat-1], '«Ме-е-ягкой посадки!» — объявил барашек. В кабине загорелась кнопка. '+(bag.includes(5)?'Погоди. Это же твоя кнопка из багажа!':'На ней мелко написано «Премия за риск».') ,'К кнопке']
- ][n-3]
+ ][n-2]
 }
 function scene(v,n){
- if(n===2)return characterScene(v,s.answers[0]);
+ if(n===2&&s.story!=='scanner')return characterScene(v,s.answers[0]);
  const [title,p1,p2,go]=story(n),i=n-2;
  const egg=n===3&&evacuationEgg(s.answers[0],s.answers[1],s.id);
  if(egg&&s.story!=='genie'){
@@ -315,7 +321,7 @@ function scene(v,n){
    return controls('Дальше',()=>move(3,'genie'),()=>move(2))
  }
  v.innerHTML='<div class="story"><div style="position:relative">'+art('lamb-comic',3+i%2*627,3+Math.floor(i/2)*627,621,621)+'<h1 class="heading">'+title+'</h1></div><div class="bubble"><p>'+p1+'</p><p>'+p2+'</p></div></div>';
- controls(go,()=>move(n),()=>egg?move(3,true):move(n-1))
+ controls(go,()=>move(n),()=>n===2||egg?move(n,true):move(n-1))
 }
 function start(v){
  v.innerHTML=art('jingle-cover',0,0,840,1260,'Полный джингл беллс 2027. Санта и барашек в очках с рыжей бородой у сканера личности')+'<div class="paper"><h1>Кто ты на самом деле?</h1>Санта собрал сканер личности.<br>Барашек вызвался его испытать. На тебе.<br><input id="name" aria-label="Имя или псевдоним" placeholder="Имя или псевдоним" autocomplete="off" maxlength="60"></div>';
@@ -389,7 +395,11 @@ function render(){
  $('mode').textContent=demo?'Демоверсия · без отправки':!n?'Ответы сохраняются на устройстве и в Google Таблице организатора.':'Полный джингл беллс · 2027';
  if(!n)start(v);else if(n===6)end(v);else if(s.story)scene(v,n);
  else{
- controls(n===5?'Завершить':'Дальше',save,()=>n===3?move(3,'genie'):move(n-1));
+ controls(n===5?'Завершить':'Дальше',save,()=>{
+   if(n===2)return move(2,'scanner');
+   if(n===3)return move(3,'genie');
+   move(n-1)
+ });
  if(n===1)stats(v,a);else if(n===2||n===3)choose(v,n,a);else if(n===4)plane(v);else press(v)
  }
  showStatus();
