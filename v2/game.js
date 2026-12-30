@@ -266,6 +266,27 @@ function characterScene(v,stats){
  }
  controls('Собрать вещи',()=>move(2),()=>move(1))
 }
+// Each evacuation Easter egg requires both a stat and a packed item (1-based).
+const evacuationEggs=[
+ ['intelligence',0,9,'Коррупция','У нас появились вопросы к твоему университету.'],
+ ['intelligence',100,8,'Гений','Наконец-то человек, который понимает реальные потребности человечества.'],
+ ['sleep',0,4,'Светлая память','Ты взял её исключительно из ностальгии?'],
+ ['sleep',100,4,'Профессионал','Ты берёшь работу с собой?'],
+ ['money',100,11,'Старые деньги','Вот теперь понятно, как ты разбогател.'],
+ ['money',0,6,'Финансовая грамотность','Зато теперь понятно, куда они делись.'],
+ ['charisma',0,7,'Последняя надежда','Уважаем твоё стремление исправить ситуацию.'],
+ ['calm',0,3,'Красный уровень угрозы','Барашек незаметно пересел в другой самолёт.'],
+ ['calm',100,6,'А вот и секрет','А мы-то думали, ты просто такой человек.'],
+ ['luck',0,5,'Нет','Просто положи её обратно. Пожалуйста.'],
+ ['intelligence',67,7,'SIX SEVEEEEEN','Судя по всему, сборник пришлось переиздать.']
+];
+function evacuationEgg(stats,bag,sessionId){
+ const matches=evacuationEggs.filter(([key,value,item])=>stats[key]===value&&bag.includes(item));
+ if(!matches.length)return null;
+ // The same playthrough keeps the same joke after going back or reloading.
+ const [key,value,item,title,joke]=matches[parseInt(sessionId.slice(-8),16)%matches.length];
+ return {key,value,item,title,joke};
+}
 function story(n){
  const [,bag,wishes,seat]=s.answers;
  const packed=bag.includes(2)?'Барашек прошёл как ручная кладь. Рога — за доплату.':'Барашка с собой не взяли. Он надел галстук и прошёл как член экипажа.';
@@ -280,7 +301,21 @@ function story(n){
 function scene(v,n){
  if(n===2)return characterScene(v,s.answers[0]);
  const [title,p1,p2,go]=story(n),i=n-2;
+ const egg=n===3&&evacuationEgg(s.answers[0],s.answers[1],s.id);
+ if(egg){
+   const stat=names[traitKeys.indexOf(egg.key)];
+   const lamp=egg.item===3?'Барашек оставил тебе лампу и записку «Потри носком».':'Барашек нашёл в чемодане Санты лампу и протёр её носком.';
+   v.innerHTML='<div class="story reveal">'+
+    '<div class="panel">'+art('lamb-comic',630,3,621,621,'Барашек нашёл волшебную лампу')+'</div>'+
+    '<h1 class="heading">'+egg.title+'</h1>'+
+    '<div class="bubble"><div class="scores-used">'+
+    '<span><i style="background-image:url(icons/'+egg.key+'.webp)"></i>'+stat+' <b>'+egg.value+'</b></span>'+
+    '<span>'+things[egg.item-1]+'</span></div>'+
+    '<p>'+egg.joke+'</p><p class="aside">'+lamp+'</p></div>'+
+    '<div class="plot">'+p2+'</div></div>';
+ }else{
  v.innerHTML='<div class="story"><div style="position:relative">'+art('lamb-comic',3+i%2*627,3+Math.floor(i/2)*627,621,621)+'<h1 class="heading">'+title+'</h1></div><div class="bubble"><p>'+p1+'</p><p>'+p2+'</p></div></div>';
+ }
  controls(go,()=>move(n),()=>move(n-1))
 }
 function start(v){
