@@ -89,7 +89,7 @@ const collection=(()=>{
  }
  function draw(animate=false){
   bar.hidden=!s.step||!found.size;
-  $('eggCount').textContent=found.size+' из 48';
+  $('eggCount').textContent=found.size;
   if(animate&&!bar.hidden){
    clearTimeout(flash);
    $('eggText').textContent='Пасхалка найдена!';

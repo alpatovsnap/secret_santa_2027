@@ -66,7 +66,7 @@
      for(const id of JSON.parse(localStorage.getItem(eggKey)||'[]'))found.add(id);
      localStorage.setItem(eggKey,JSON.stringify([...found]));
     }catch{}
-    document.getElementById('eggCount').textContent=found.size+' из 48';
+    document.getElementById('eggCount').textContent=found.size;
     document.getElementById('eggs').hidden=false;
    }
    report.textContent='О визите доложено в службу безопасности Северного полюса. И организатору тоже.';
