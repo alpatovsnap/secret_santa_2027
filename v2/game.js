@@ -69,6 +69,72 @@ function fresh(){return {id:crypto.randomUUID().replaceAll('-',''),name:'',step:
 let s;
 try{s=JSON.parse(localStorage.getItem(storage))}catch{}
 if(!s)s=fresh();
+// The collection belongs to an invitation, not a single attempt or character.
+const collection=(()=>{
+ const key='santa27-eggs-'+(personal?invite:'demo');
+ const bar=$('eggs'),found=new Set();
+ let flash,retry,active=false,started=false,dirty=false,delay=3000;
+ function stored(){
+  try{const a=JSON.parse(localStorage.getItem(key));if(Array.isArray(a))return a}catch{}
+  return [];
+ }
+ function merge(ids){
+  const before=found.size;
+  for(const id of ids)if(typeof id==='string')found.add(id);
+  return found.size>before;
+ }
+ function persistEggs(){
+  merge(stored());
+  try{localStorage.setItem(key,JSON.stringify([...found]))}catch{}
+ }
+ function draw(animate=false){
+  bar.hidden=!s.step||!found.size;
+  $('eggCount').textContent=found.size+' из 48';
+  if(animate&&!bar.hidden){
+   clearTimeout(flash);
+   $('eggText').textContent='Пасхалка найдена!';
+   bar.classList.remove('new');
+   void bar.offsetWidth;
+   bar.classList.add('new');
+   flash=setTimeout(()=>{bar.classList.remove('new');$('eggText').textContent='Пасхалки'},2800);
+  }
+ }
+ async function syncEggs(){
+  if(!personal||active)return;
+  clearTimeout(retry);
+  active=true;dirty=false;
+  const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),20000);
+  try{
+   // The server alone can award the secret page. Never send it as a claim.
+   const eggs=[...found].filter(id=>id!=='admin');
+   const res=await fetch(api,{method:'POST',credentials:'omit',keepalive:true,signal:ctrl.signal,
+    body:JSON.stringify({action:'eggs',invite,eggs})});
+   const data=await res.json();
+   if(data.error===400||data.error===403)return;
+   if(!res.ok||data.slot!=='№'+personal[1]||!Array.isArray(data.eggs))throw Error();
+   merge(data.eggs);persistEggs();draw();delay=3000;
+  }catch{
+   retry=setTimeout(syncEggs,delay);
+   delay=Math.min(60000,delay*2);
+  }finally{
+   active=false;clearTimeout(timeout);
+   if(dirty)syncEggs();
+  }
+ }
+ function unlock(id){
+  if(!merge([id]))return;
+  persistEggs();draw(true);
+  if(active)dirty=true;else syncEggs();
+ }
+ merge(stored());
+ addEventListener('storage',e=>{if(e.key===key&&merge(stored()))draw(true)});
+ addEventListener('online',()=>{if(started)syncEggs()});
+ addEventListener('pageshow',e=>{if(e.persisted){merge(stored());draw();if(started)syncEggs()}});
+ return {unlock,render(){
+  draw();
+  if(s.step&&!started){started=true;syncEggs()}
+ }};
+})();
 let warning='',localOK=true,timerID,attempts=0;
 function queue(){return s.queue||(s.queue=[])}
 function lastSaved(){return queue().at(-1)?.answers||s.committed||s.answers.slice(0,s.count)}
@@ -350,6 +416,7 @@ function reactionFor(stats,sessionId){
 function characterScene(v,stats){
  $('pos').textContent='1 из 5';
  const r=reactionFor(stats,s.id);
+ if(['67','69','42','half','balance'].includes(r.type))collection.unlock('s'+r.type);
  const badges=r.indices.map(i=>{
    const k=traitKeys[i];
    return '<span><i style="background-image:url(icons/'+k+'.webp)"></i>'+names[i]+' <b>'+stats[k]+'</b></span>'
@@ -390,8 +457,9 @@ function evacuationEgg(stats,bag,sessionId){
  const matches=evacuationEggs.filter(([key,value,item])=>stats[key]===value&&bag.includes(item));
  if(!matches.length)return null;
  // The same playthrough keeps the same joke after going back or reloading.
- const [key,value,item,title,joke]=matches[parseInt(sessionId.slice(-8),16)%matches.length];
- return {key,value,item,title,joke};
+ const match=matches[parseInt(sessionId.slice(-8),16)%matches.length];
+ const [key,value,item,title,joke]=match;
+ return {key,value,item,title,joke,id:evacuationEggs.indexOf(match)+1};
 }
 // Keys use the two original wish IDs, sorted without changing the saved answer.
 const wishAwards={
@@ -475,6 +543,7 @@ function passengerArt(i,j){
 function flightAchievement(v,answers){
  const seat=answers[3],row=seat-1,award=flightAwards[row];
  const special=award.when(answers);
+ if(special)collection.unlock('f'+seat);
  const [title,setup,ending]=special?award.bonus:award.base;
  const cards=[0,1].map(side=>'<div class="wish-card">'+passengerArt(row,side)+'<span>'+passengers[2*row+side]+'</span></div>');
  const hint=special?'<div class="scores-used"><span>Пасхалка · '+award.hint+'</span></div>':'';
@@ -504,6 +573,7 @@ function scene(v,n){
  const [title,p1,p2,go]=story(n);
  const egg=n===3&&evacuationEgg(s.answers[0],s.answers[1],s.id);
  if(egg&&s.story!=='genie'){
+   collection.unlock('b'+egg.id);
    const stat=names[traitKeys.indexOf(egg.key)];
    const [left,right]=s.answers[1].filter(id=>id!==egg.item);
    v.innerHTML='<div class="story reveal">'+
@@ -642,8 +712,9 @@ function render(){
    if(n===5)return move(5,'landing');
    move(n-1)
  });
- if(n===1)stats(v,a);else if(n===2||n===3)choose(v,n,a);else if(n===4)plane(v);else stopRedGame=redGame.mount(v,s,update,chirp)
+ if(n===1)stats(v,a);else if(n===2||n===3)choose(v,n,a);else if(n===4)plane(v);else stopRedGame=redGame.mount(v,s,update,chirp,collection.unlock)
  }
+ collection.render();
  showStatus();
 }
 function save(){

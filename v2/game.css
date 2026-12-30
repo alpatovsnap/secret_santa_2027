@@ -169,6 +169,14 @@ nav .cash-out.wide{font-size:5.35cqw}
 }
 #portrait i{width:76%}
 .meta{border-radius:4cqw;background:#061839d9;min-height:32px;padding:1cqw 2cqw}
+.eggs{display:flex;align-items:center;justify-content:center;gap:2.5cqw;border-top:2px solid var(--ink);background:linear-gradient(#164c96,#092964);box-shadow:inset 0 2px #ffffff42;color:white;text-shadow:0 2px #040d38;font-size:max(14px,4cqw);min-height:10.8cqw;padding:1.2cqw}
+.eggs strong{color:#ffe66a;background:#051a46;box-shadow:inset 0 2px 3px #010817,0 1px #99deff66;border-radius:6cqw;padding:.7cqw 2.6cqw}
+.eggs i{width:6.4cqw;height:8cqw;transform:rotate(14deg);border:2px solid #10102b;border-radius:52% 52% 48% 48% / 65% 65% 38% 38%;box-shadow:inset -.7cqw -.55cqw #95124755,0 .35cqw #010a33,0 0 1.8cqw #fff47a77;background:radial-gradient(ellipse at 32% 21%,#fff 0 8%,transparent 12%),radial-gradient(circle,#fff 17%,transparent 21%) center/2.5cqw 100%,linear-gradient(#ffdf44 25%,#ff4c6a 26% 36%,#08c7ff 37% 64%,#fc3378 65% 77%,#ffdb34 78%)}
+.eggs.new{background:linear-gradient(#713d9e,#391671);color:#fff7a4}
+@media(prefers-reduced-motion:no-preference){
+ .eggs.new i{animation:egg-pop .65s ease-out}
+ @keyframes egg-pop{0%{transform:scale(.6) rotate(-30deg)}42%{transform:translateY(-28%) scale(1.35) rotate(25deg)}72%{transform:rotate(-12deg)}}
+}
 #status:not(:empty){border-radius:3cqw;background:#071e48;padding:2cqw}
 /* Reaction to the first answer */
 .loot,.award{background:radial-gradient(circle,#fff 0%,#ffe95b99 29%,transparent 68%),repeating-conic-gradient(#4cd9ff 0deg 10deg,#1491e6 10deg 20deg);border-bottom:3px solid var(--ink)}

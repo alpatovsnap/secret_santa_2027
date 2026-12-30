@@ -59,6 +59,16 @@
    if(!res.ok||data.recorded!==true||data.slot!=='№'+invite.slice(1,3)||!data.participant)throw Error();
    const name=data.participant.replace(/\s+[А-ЯЁ]\.$/,'');
    document.getElementById('hello').textContent='Ну здравствуй, '+name+'!';
+   if(Array.isArray(data.eggs)){
+    const eggKey='santa27-eggs-'+invite;
+    const found=new Set(data.eggs);
+    try{
+     for(const id of JSON.parse(localStorage.getItem(eggKey)||'[]'))found.add(id);
+     localStorage.setItem(eggKey,JSON.stringify([...found]));
+    }catch{}
+    document.getElementById('eggCount').textContent=found.size+' из 48';
+    document.getElementById('eggs').hidden=false;
+   }
    report.textContent='О визите доложено в службу безопасности Северного полюса. И организатору тоже.';
   }catch{
    report.textContent='Связь с Северным полюсом барахлит. Барашек пока держит тебя на карандаше.';

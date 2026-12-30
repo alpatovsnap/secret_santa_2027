@@ -134,7 +134,7 @@ const idle=[
 ];
 const rubles=new Intl.NumberFormat('ru-RU');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
-function mount(v,session,update,chirp){
+function mount(v,session,update,chirp,onEgg=()=>{}){
  const byId=id=>document.getElementById(id);
  const finish=byId('nav').lastElementChild;
  finish.classList.add('cash-out');
@@ -202,6 +202,7 @@ function mount(v,session,update,chirp){
   sum.style.fontSize=count>=1000000?'5.8cqw':count>=10000?'7cqw':'8.4cqw';
   byId('clicks').textContent=byId('enemies').textContent=count;
   const line=eggs[count]||story[milestones.find(n=>n<=count)];
+  if(eggs[count])onEgg('r'+count);
   if(quip.textContent!==line){
    quip.textContent=line;
    quip.classList.toggle('long',line.length>62);
