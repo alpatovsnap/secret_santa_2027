@@ -22,6 +22,32 @@ const people=[
 ['Мужчина с копчёной скумбрией','Пакет порвался ещё на регистрации.']];
 const invite=location.hash.slice(1), demo=!invite;
 const personal=/^p(0[1-9]|1[01])-[0-9a-f]{32}$/.exec(invite);
+const api='https://script.google.com/macros/s/AKfycbyWhT3nfES4LuERJXQRESl5S7Q4S5KI23m_0UUSHTR2C3LCQz7QKH6ASeNHp3wQcIFc/exec';
+// The invitation is validated by Apps Script. Only its recipient is returned.
+// No attempt is started by opening the link or looking up the greeting.
+let recipient='',greetingPending=false;
+async function greet(){
+ const heading=$('greeting');
+ if(!personal||!heading)return;
+ if(recipient){heading.textContent='Привет, '+recipient+'!';return}
+ if(greetingPending)return;
+ greetingPending=true;
+ const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),12000);
+ try{
+  const res=await fetch(api,{method:'POST',credentials:'omit',signal:ctrl.signal,
+   body:JSON.stringify({action:'greeting',invite})});
+  if(!res.ok)return;
+  const data=await res.json();
+  if(data.slot==='№'+personal[1]&&typeof data.participant==='string')recipient=data.participant.trim();
+ }catch{
+  // The form and offline answer queue work even if Google cannot be reached.
+ }finally{
+  clearTimeout(timeout);greetingPending=false;
+  const current=$('greeting');
+  if(current)current.textContent=recipient?'Привет, '+recipient+'!':'Привет!';
+ }
+}
+addEventListener('online',()=>{if(!recipient)greet()});
 // Separate drafts, pending requests and completed answers for each invitation.
 const storage='santa27-flash-v2-'+(demo?'demo':/^[a-f0-9]{24}$/.test(invite)?'play':'play-'+invite);
 function browserTag(){
@@ -72,7 +98,7 @@ async function sync(){
  let ok=false;
  try{
  if(!invite)throw Error('403');
- const res=await fetch('https://script.google.com/macros/s/AKfycbyWhT3nfES4LuERJXQRESl5S7Q4S5KI23m_0UUSHTR2C3LCQz7QKH6ASeNHp3wQcIFc/exec',{method:'POST',signal:ctrl.signal,credentials:'omit',body:JSON.stringify({...item,edition:2,invite,browserId,id:session.id,version:session.version})});
+ const res=await fetch(api,{method:'POST',signal:ctrl.signal,credentials:'omit',body:JSON.stringify({...item,edition:2,character:true,invite,browserId,id:session.id,version:session.version})});
  if(!res.ok)throw Error(String(res.status));
  const data=await res.json();if(data.error)throw Error(String(data.error));
  if(session!==s)return;
@@ -493,9 +519,15 @@ function scene(v,n){
  controls(go,()=>move(n),()=>n===3&&!egg?move(2):move(n,true))
 }
 function start(v){
- v.innerHTML=art('cover39',0,0,720,1080,'Полный джингл беллс 2027. Санта и барашек в очках с рыжей бородой у сканера личности')+'<div class="paper"><h1>Кто ты на самом деле?</h1>Санта собрал сканер личности.<br>Барашек вызвался его испытать. На тебе.<br><input id="name" aria-label="Имя или псевдоним" placeholder="Имя или псевдоним" autocomplete="off" maxlength="60"></div>';
+ v.className='welcome';
+ v.innerHTML=art('cover39',0,0,720,1080,'Полный джингл беллс 2027. Санта и барашек в очках с рыжей бородой у сканера личности')+
+  '<div class="paper"><h1 id="greeting" aria-live="polite">'+(personal?'Санта сверяет список…':'Кто ты на самом деле?')+'</h1>'+
+  'Санта собрал сканер личности.<br>Барашек советует идти под прикрытием.'+
+  '<label for="name">Как зовут твоего персонажа?</label>'+
+  '<input id="name" placeholder="Имя персонажа" autocomplete="off" maxlength="60"></div>';
+ greet();
  const name=$('name');name.value=s.name;
- const go=()=>{s.name=name.value.trim();if(!s.name){$('err').textContent='Введи имя или псевдоним.';name.focus();return}move(1)};
+ const go=()=>{s.name=name.value.trim();if(!s.name){$('err').textContent='Придумай имя персонажа.';name.focus();return}move(1)};
  controls('Начать тест',go);
  name.oninput=()=>{$('err').textContent=''};name.onkeydown=e=>{if(e.key==='Enter')go()};
 }
@@ -601,7 +633,7 @@ function render(){
  nav.replaceChildren();v.className='';$('err').textContent='';$('copy').hidden=true;$('note').textContent='';
  $('reset').hidden=!n;
  $('mode').textContent=demo?'Демоверсия · без отправки':!n?
-  (personal?'Приглашение №'+personal[1]+'. ':'')+'Ответы сохраняются на устройстве и в Google Таблице организатора. Чтобы заметить повторы, игра передаёт номер приглашения и случайный код браузера.':
+  (personal?'Приглашение №'+personal[1]+'. ':'')+'Имя персонажа и ответы сохраняются в Google Таблице организатора. Для проверки повторов игра передаёт код приглашения и случайный код браузера.':
   'Полный джингл беллс · 2027';
  if(!n)start(v);else if(n===6)end(v);else if(s.story)scene(v,n);
  else{
