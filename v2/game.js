@@ -100,25 +100,69 @@ function button(parent,label,fn,cls=''){let b=document.createElement('button');b
 function selected(b,on){b.setAttribute('aria-pressed',String(on))}
 function hint(t){$('hint').textContent=t}
 function update(){ $('err').textContent='';persist() }
-const frame={'jingle-cover':[840,1260],'lamb-finish':[840,1050],'lamb-icons':[280,280],inventory:[1086,1448],papers:[560,280],start:[1260,1248],banners38:[1254,260],flight:[909,1731],seats:[1024,1536],end:[1254,1254],'lamb-comic':[1254,1254]};
+// Original coordinates stay proportional when an entire sheet is downscaled.
+const frame={'lamb-icons':[280,280],inventory39:[1086,1448],papers:[560,280],banners38:[1254,260],flight39:[909,1731],seats39:[1024,1536]};
 // Draw an illustration from the original artwork atlas. All controls are native HTML.
 function art(file,x,y,w,h,alt='',cls=''){
- const [W,H]=frame[file];
+ const [W,H]=frame[file]||[w,h];
  return '<i class="art '+cls+'" '+(alt?'role="img" aria-label="'+alt+'"':'aria-hidden="true"')+' style="aspect-ratio:'+w+'/'+h+';background-image:url('+file+'.webp);background-size:'+W/w*100+'% '+H/h*100+'%;background-position:'+(W===w?0:x/(W-w)*100)+'% '+(H===h?0:y/(H-h)*100)+'%"></i>'
 }
 const names=['Интеллект','Внешность','Удача','Харизма','Деньги','Спокойствие','Сон'];
 const things=['Шаурма','Барашек','Бензопила','Подушка','Красная кнопка','Коньяк','Анекдоты 2007 года','Туалетная бумага','Диплом','Пауэрбанк','Пакет с пакетами','Неизвестный артефакт'];
 const wishIcons=['immortal','wealth','flying','telepathy','teleport','past'].map(name=>'icons/'+name+'-sm.webp');
-// Keep the thumbnails ready through the genie dialogue, including on a resumed run.
-const wishCache=new Map();
-function warmWishes(){
- for(const src of ['banners38.webp',...wishIcons]){
-  if(wishCache.has(src))continue;
-  const image=new Image();
-  wishCache.set(src,image);
-  image.onerror=()=>wishCache.delete(src);
-  image.src=src;
-  if(image.decode)image.decode().catch(()=>{});
+// Warm the next screen without blocking interaction. Promote a pending request
+// when the player advances early, and allow retries after a network failure.
+const imageCache=new Map();
+function warm(src,priority='low'){
+ const saved=imageCache.get(src);
+ if(saved){
+  if(priority==='high')saved.fetchPriority='high';
+  return
+ }
+ const image=new Image();
+ imageCache.set(src,image);
+ image.fetchPriority=priority;
+ image.onerror=()=>imageCache.delete(src);
+ image.src=src;
+ if(image.decode)image.decode().catch(()=>{});
+}
+function prepareArt(step,story){
+ const current=(...urls)=>urls.forEach(src=>warm(src,'high'));
+ const next=(...urls)=>urls.forEach(src=>warm(src));
+ const stats=['traits39.webp',...traitKeys.map(k=>'icons/'+k+'.webp')];
+ const bag=['banners38.webp','inventory39.webp','lamb-icons.webp','papers.webp'];
+ const wishes=['banners38.webp',...wishIcons];
+ const flight=['flight39.webp','seats39.webp'];
+ const consoleArt=['console39.webp','tv39.webp','button39.webp','mascot39.webp'];
+ const finish=['finish39.webp','receipt39.webp'];
+ if(story)current('story'+step+'-39.webp');
+ switch(step){
+  case 0:
+   current('cover39.webp');next(...stats);break;
+  case 1:
+   current(...stats);next('story2-39.webp',...bag);break;
+  case 2:
+   if(story)next(...bag);
+   else{current(...bag);next('story3-39.webp',...wishes)}
+   break;
+  case 3:
+   if(story)next(...wishes);
+   else{current(...wishes);next('story4-39.webp',...flight)}
+   break;
+  case 4:
+   if(story)next(...flight);
+   else{current(...flight);next('story5-39.webp',...consoleArt)}
+   break;
+  case 5:
+   if(story)next(...consoleArt);
+   else{
+    current(...consoleArt);
+    if(s.answers[4]>=100)current('cosmos39.webp');
+    else if(s.answers[4])next('cosmos39.webp');
+    next(...finish)
+   }
+   break;
+  case 6:current(...finish);break;
  }
 }
 function wishIcon(i){
@@ -384,7 +428,7 @@ const flightAwards=[
  }
 ];
 function passengerArt(i,j){
- return i<4?art('flight',j*539,[406,733,1019,1306][i],370,[270,227,227,223][i]):art('seats',j*574,(i-4)*384+2,450,373)
+ return i<4?art('flight39',j*539,[406,733,1019,1306][i],370,[270,227,227,223][i]):art('seats39',j*574,(i-4)*384+2,450,373)
 }
 function flightAchievement(v,answers){
  const seat=answers[3],row=seat-1,award=flightAwards[row];
@@ -415,7 +459,7 @@ function scene(v,n){
  if(n===2&&s.story!=='scanner')return characterScene(v,s.answers[0]);
  if(n===4&&s.story!=='flight')return wishAchievement(v,s.answers[2]);
  if(n===5&&s.story!=='landing')return flightAchievement(v,s.answers);
- const [title,p1,p2,go]=story(n),i=n-2;
+ const [title,p1,p2,go]=story(n);
  const egg=n===3&&evacuationEgg(s.answers[0],s.answers[1],s.id);
  if(egg&&s.story!=='genie'){
    const stat=names[traitKeys.indexOf(egg.key)];
@@ -429,11 +473,11 @@ function scene(v,n){
     '<p>'+egg.joke+'</p></div></div>';
    return controls('Дальше',()=>move(3,'genie'),()=>move(2))
  }
- v.innerHTML='<div class="story"><div style="position:relative">'+art('lamb-comic',3+i%2*627,3+Math.floor(i/2)*627,621,621)+'<h1 class="heading">'+title+'</h1></div><div class="bubble"><p>'+p1+'</p><p>'+p2+'</p></div></div>';
+ v.innerHTML='<div class="story"><div style="position:relative">'+art('story'+n+'-39',0,0,560,560)+'<h1 class="heading">'+title+'</h1></div><div class="bubble"><p>'+p1+'</p><p>'+p2+'</p></div></div>';
  controls(go,()=>move(n),()=>n===3&&!egg?move(2):move(n,true))
 }
 function start(v){
- v.innerHTML=art('jingle-cover',0,0,840,1260,'Полный джингл беллс 2027. Санта и барашек в очках с рыжей бородой у сканера личности')+'<div class="paper"><h1>Кто ты на самом деле?</h1>Санта собрал сканер личности.<br>Барашек вызвался его испытать. На тебе.<br><input id="name" aria-label="Имя или псевдоним" placeholder="Имя или псевдоним" autocomplete="off" maxlength="60"></div>';
+ v.innerHTML=art('cover39',0,0,720,1080,'Полный джингл беллс 2027. Санта и барашек в очках с рыжей бородой у сканера личности')+'<div class="paper"><h1>Кто ты на самом деле?</h1>Санта собрал сканер личности.<br>Барашек вызвался его испытать. На тебе.<br><input id="name" aria-label="Имя или псевдоним" placeholder="Имя или псевдоним" autocomplete="off" maxlength="60"></div>';
  const name=$('name');name.value=s.name;
  const go=()=>{s.name=name.value.trim();if(!s.name){$('err').textContent='Введи имя или псевдоним.';name.focus();return}move(1)};
  controls('Начать тест',go);
@@ -441,7 +485,7 @@ function start(v){
 }
 function stats(v,a){
  v.className='stats';
- v.innerHTML=art('start',634,60,620,326,titles[0])+'<div class="strip">Распредели 100 очков</div><div id="hint" class="count" aria-live="polite"></div><div id="body"></div>';
+ v.innerHTML=art('traits39',0,0,620,326,titles[0])+'<div class="strip">Распредели 100 очков</div><div id="hint" class="count" aria-live="polite"></div><div id="body"></div>';
  const total=()=>Object.values(a).reduce((x,y)=>x+y,0);
  const left=()=>hint('Осталось '+(100-total()));
  Object.entries(attr).forEach(([k,label],i)=>{
@@ -456,7 +500,7 @@ function itemArt(id){
  if(id===2)return art('lamb-icons',0,0,280,280,'','white-bg');
  if(id===8||id===9)return art('papers',(id-8)*280,0,280,280);
  const i=id-1;
- return art('inventory',362*(i%3),362*Math.floor(i/3),362,362,'','white-bg')
+ return art('inventory39',362*(i%3),362*Math.floor(i/3),362,362,'','white-bg')
 }
 function choose(v,n,a){
  const bag=n===2,limit=bag?3:2;
@@ -508,7 +552,7 @@ const seatArt=`<svg width="0" height="0" style="position:absolute" aria-hidden="
 </svg>`;
 const seatFace='<svg class="chair" aria-hidden="true" focusable="false" viewBox="0 0 100 115" preserveAspectRatio="none"><use href="#seat-frame"/></svg>';
 function plane(v){
- v.innerHTML=art('flight',4,75,901,210,titles[3])+'<div class="strip">Лететь 12 часов. Где сядешь?<small>Выбери свободное кресло между соседями.<br>Нажми на пассажира, чтобы узнать о нём больше.</small></div>'+seatArt+'<div id="body" class="plane"></div>';
+ v.innerHTML=art('flight39',4,75,901,210,titles[3])+'<div class="strip">Лететь 12 часов. Где сядешь?<small>Выбери свободное кресло между соседями.<br>Нажми на пассажира, чтобы узнать о нём больше.</small></div>'+seatArt+'<div id="body" class="plane"></div>';
  function seat(){v.querySelectorAll('.seat').forEach(b=>selected(b,+b.value===s.answers[3]));$('nav').lastChild.textContent=s.answers[3]?'Место '+s.answers[3]+' · Далее':'Дальше'}
  for(let i=0;i<8;i++){
  const row=document.createElement('div');row.className='pair';$('body').append(row);
@@ -530,12 +574,13 @@ function plane(v){
 let stopRedGame;
 function end(v){
  const c=s.answers[4];
- v.innerHTML=art('end',631,64,619,173,'Ответы получены','titleArt').replace('<i ','<i id="endTitle" hidden ')+'<div id="unsent" class="strip"></div>'+art('lamb-finish',0,0,840,1050,'Санта и барашек с конвертом')+'<div class="strip"><span id="finalName"></span>сканер снова работает!<small>'+(c?'На первые сто тысяч барашек купил удлинитель.':'Барашек сдал кнопку в ломбард и купил удлинитель.')+' Всё это время Санта мог просто включить сканер в соседнюю розетку.</small><p style="margin-top:2cqw">Результат узнаешь 1 января</p></div><div id="receipt" role="status"></div>';
+ v.innerHTML=art('receipt39',0,0,619,173,'Ответы получены','titleArt').replace('<i ','<i id="endTitle" hidden ')+'<div id="unsent" class="strip"></div>'+art('finish39',0,0,680,850,'Санта и барашек с конвертом')+'<div class="strip"><span id="finalName"></span>сканер снова работает!<small>'+(c?'На первые сто тысяч барашек купил удлинитель.':'Барашек сдал кнопку в ломбард и купил удлинитель.')+' Всё это время Санта мог просто включить сканер в соседнюю розетку.</small><p style="margin-top:2cqw">Результат узнаешь 1 января</p></div><div id="receipt" role="status"></div>';
  $('finalName').textContent=s.name.slice(0,24)+', ';$('finalName').style.overflowWrap='anywhere'
 }
 function render(){
  if(stopRedGame){stopRedGame();stopRedGame=null}
  const n=s.step,v=$('view'),nav=$('nav'),a=s.answers[n-1];
+ prepareArt(n,s.story);
  $('pos').textContent=n===0?'':n===6?'Финал':n+' из 5';
  nav.replaceChildren();v.className='';$('err').textContent='';$('copy').hidden=true;$('note').textContent='';
  $('reset').hidden=!n;
@@ -552,13 +597,6 @@ function render(){
  if(n===1)stats(v,a);else if(n===2||n===3)choose(v,n,a);else if(n===4)plane(v);else stopRedGame=redGame.mount(v,s,update,chirp)
  }
  showStatus();
- if(n===2||n===3)warmWishes();
- const f=[['lamb-comic'],['banners38','inventory','lamb-icons','papers'],[],s.story?[]:['flight','seats'],['end','tvref36','world36','mascot36'],['lamb-finish']][n]||[];
- for(const image of f){
-  const preload=new Image();
-  if(n===3)preload.fetchPriority='low';
-  preload.src=image+'.webp'
- }
 }
 function save(){
  const n=s.step,[stats,stuff,magic,seat]=s.answers;
@@ -569,7 +607,94 @@ function save(){
  attempts=0;move(n+1,n<5);sync();
 }
 $('reset').onclick=()=>{if(confirm(demo?"Начать с нуля?":queue().length?'Есть неотправленные ответы. Удалить их и начать заново?':'Начать новое прохождение? Уже отправленные ответы останутся у организатора.')){s=fresh();warning='';attempts=0;clearTimeout(timerID);persist();render();scrollTo(0,0)}};
-render();sync()
+// Optional desktop snowfall. Nothing is drawn or scheduled until the button is pressed.
+function setupSnow(){
+ const desktop=matchMedia('(any-pointer:fine)'),button=$('snow');
+ let canvas,ctx,frame,flakes,last=0;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ function crystal(kind){
+  const tile=document.createElement('canvas');
+  tile.width=tile.height=72;
+  const c=tile.getContext('2d');
+  c.translate(36,36);
+  c.shadowColor='#36bbff';c.shadowBlur=6;
+  c.strokeStyle='#e6feff';c.fillStyle='#fff';c.lineWidth=3.6;c.lineCap='round';
+  c.beginPath();
+  if(kind===0){
+   for(let j=0;j<6;j++){
+    c.moveTo(0,0);c.lineTo(0,-29);
+    c.moveTo(-8,-23);c.lineTo(0,-15);c.lineTo(8,-23);
+    c.rotate(Math.PI/3)
+   }
+   c.stroke()
+  }else if(kind===1){
+   for(let j=0;j<4;j++){
+    c.lineTo(0,-30);c.quadraticCurveTo(3,-3,30,0);c.rotate(Math.PI/2)
+   }
+   c.fill()
+  }else{c.arc(0,0,20,0,Math.PI*2);c.fill()}
+  return tile
+ }
+ function resize(){
+  const dpr=Math.min(devicePixelRatio,1.5);
+  canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0)
+ }
+ function draw(t){
+  frame=requestAnimationFrame(draw);
+  if(t-last<32)return;
+  const dt=Math.min(.08,(t-last)/1000)*(reduced.matches?.45:1);
+  last=t;
+  const w=innerWidth,h=innerHeight;
+  ctx.clearRect(0,0,w,h);
+  for(const f of flakes){
+   f.y+=f.speed*dt;f.phase+=dt*f.sway;
+   if(f.y>h+20){f.y=-20;f.x=Math.random()}
+   const x=f.x*w+Math.sin(f.phase)*f.drift;
+   const alpha=f.alpha*(.87+.13*Math.cos(f.phase*2.7));
+   ctx.save();
+   ctx.globalAlpha=Math.abs(x-w/2)<Math.min(260,w/2)?alpha*.48:alpha;
+   ctx.translate(x,f.y);ctx.rotate(f.phase*.67);
+   ctx.drawImage(f.pic,-f.size/2,-f.size/2,f.size,f.size);
+   ctx.restore()
+  }
+ }
+ function resume(){
+  cancelAnimationFrame(frame);
+  if(!document.hidden){last=0;frame=requestAnimationFrame(draw)}
+ }
+ function toggle(on){
+  if(on===Boolean(canvas))return;
+  if(on){
+   canvas=document.createElement('canvas');
+   canvas.id='snowfall';canvas.setAttribute('aria-hidden','true');
+   ctx=canvas.getContext('2d');
+   if(!ctx){canvas=null;return}
+   const sprites=[0,1,2].map(crystal);
+   const count=Math.min(145,Math.max(46,Math.round(innerWidth*innerHeight/10900)));
+   flakes=Array.from({length:reduced.matches?Math.ceil(count/2):count},(_,i)=>{
+    const kind=i%5===0?0:i%5===1?1:2,d=Math.random();
+    return {pic:sprites[kind],size:[16,7,3][kind]+d*[16,11,6][kind],
+     x:Math.random(),y:Math.random()*innerHeight,phase:Math.random()*Math.PI*2,
+     speed:30+54*d,drift:12+Math.random()*36,sway:.53+Math.random()*.7,alpha:.55+.45*d}
+   });
+   document.body.append(canvas);resize();resume();
+   window.addEventListener('resize',resize);
+   document.addEventListener('visibilitychange',resume)
+  }else{
+   cancelAnimationFrame(frame);
+   window.removeEventListener('resize',resize);
+   document.removeEventListener('visibilitychange',resume);
+   canvas.remove();canvas=ctx=flakes=null
+  }
+  button.setAttribute('aria-pressed',String(on));
+  button.title=on?'Выключить снег':'Включить снег';
+  button.setAttribute('aria-label',button.title)
+ }
+ button.onclick=()=>toggle(!canvas);
+ desktop.addEventListener('change',()=>{if(!desktop.matches)toggle(false)})
+}
+render();sync();setupSnow()
 
 
 

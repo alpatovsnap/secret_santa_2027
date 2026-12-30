@@ -165,7 +165,10 @@ function mount(v,session,update,chirp){
  function changeChannel(index){
   const first=channel<0;
   channel=index;
-  screen.style.backgroundPosition=(index%2*100)+'% '+(Math.floor(index/2)*25)+'%';
+  const late=index>=4,cell=late?index-4:index;
+  screen.style.backgroundImage=late?'url(cosmos39.webp)':'url(tv39.webp)';
+  screen.style.backgroundSize=late?'200% 300%':'200% 200%';
+  screen.style.backgroundPosition=(cell%2*100)+'% '+(Math.floor(cell/2)*(late?50:100))+'%';
   screen.setAttribute('aria-label',channels[index][1]);
   if(first||motion.matches)return;
   cancelAnimationFrame(frame);
@@ -251,6 +254,7 @@ function mount(v,session,update,chirp){
  }
  red.onclick=()=>{
   const count=++session.answers[4];
+  if(count===1)warm('cosmos39.webp');
   resetIdle();recordTap();display(count);chirp(330,.22,67);
   if(count===67){
    numbers.hidden=false;
