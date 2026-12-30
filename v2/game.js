@@ -302,21 +302,20 @@ function scene(v,n){
  if(n===2)return characterScene(v,s.answers[0]);
  const [title,p1,p2,go]=story(n),i=n-2;
  const egg=n===3&&evacuationEgg(s.answers[0],s.answers[1],s.id);
- if(egg){
+ if(egg&&s.story!=='genie'){
    const stat=names[traitKeys.indexOf(egg.key)];
-   const lamp=egg.item===3?'Барашек оставил тебе лампу и записку «Потри носком».':'Барашек нашёл в чемодане Санты лампу и протёр её носком.';
+   const [left,right]=s.answers[1].filter(id=>id!==egg.item);
    v.innerHTML='<div class="story reveal">'+
-    '<div class="panel">'+art('lamb-comic',630,3,621,621,'Барашек нашёл волшебную лампу')+'</div>'+
+    '<div class="loot" aria-hidden="true">'+[left,egg.item,right].map(id=>'<div>'+itemArt(id)+'</div>').join('')+'</div>'+
     '<h1 class="heading">'+egg.title+'</h1>'+
     '<div class="bubble"><div class="scores-used">'+
     '<span><i style="background-image:url(icons/'+egg.key+'.webp)"></i>'+stat+' <b>'+egg.value+'</b></span>'+
     '<span>'+things[egg.item-1]+'</span></div>'+
-    '<p>'+egg.joke+'</p><p class="aside">'+lamp+'</p></div>'+
-    '<div class="plot">'+p2+'</div></div>';
- }else{
- v.innerHTML='<div class="story"><div style="position:relative">'+art('lamb-comic',3+i%2*627,3+Math.floor(i/2)*627,621,621)+'<h1 class="heading">'+title+'</h1></div><div class="bubble"><p>'+p1+'</p><p>'+p2+'</p></div></div>';
+    '<p>'+egg.joke+'</p></div></div>';
+   return controls('Дальше',()=>move(3,'genie'),()=>move(2))
  }
- controls(go,()=>move(n),()=>move(n-1))
+ v.innerHTML='<div class="story"><div style="position:relative">'+art('lamb-comic',3+i%2*627,3+Math.floor(i/2)*627,621,621)+'<h1 class="heading">'+title+'</h1></div><div class="bubble"><p>'+p1+'</p><p>'+p2+'</p></div></div>';
+ controls(go,()=>move(n),()=>egg?move(3,true):move(n-1))
 }
 function start(v){
  v.innerHTML=art('jingle-cover',0,0,840,1260,'Полный джингл беллс 2027. Санта и барашек в очках с рыжей бородой у сканера личности')+'<div class="paper"><h1>Кто ты на самом деле?</h1>Санта собрал сканер личности.<br>Барашек вызвался его испытать. На тебе.<br><input id="name" aria-label="Имя или псевдоним" placeholder="Имя или псевдоним" autocomplete="off" maxlength="60"></div>';
@@ -390,7 +389,7 @@ function render(){
  $('mode').textContent=demo?'Демоверсия · без отправки':!n?'Ответы сохраняются на устройстве и в Google Таблице организатора.':'Полный джингл беллс · 2027';
  if(!n)start(v);else if(n===6)end(v);else if(s.story)scene(v,n);
  else{
- controls(n===5?'Завершить':'Дальше',save,()=>move(n-1));
+ controls(n===5?'Завершить':'Дальше',save,()=>n===3?move(3,'genie'):move(n-1));
  if(n===1)stats(v,a);else if(n===2||n===3)choose(v,n,a);else if(n===4)plane(v);else press(v)
  }
  showStatus();

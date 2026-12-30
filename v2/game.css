@@ -128,6 +128,10 @@ dialog .pill{width:100%;font-size:25px;height:53px}
 #status:not(:empty){border-radius:3cqw;background:#071e48;padding:2cqw}
 /* Reaction to the first answer */
 .reveal .panel{position:relative}
+.loot{display:flex;align-items:center;justify-content:center;padding:11cqw 0 15cqw;background:radial-gradient(circle,#fff 0%,#ffe95b99 29%,transparent 68%),repeating-conic-gradient(#4cd9ff 0deg 10deg,#1491e6 10deg 20deg);border-bottom:3px solid var(--ink)}
+.loot>div{flex:none;width:26cqw;padding:1.6cqw;background:#fff;border:.7cqw solid var(--ink);border-radius:5cqw;box-shadow:0 1.2cqw #00183d88;transform:rotate(-12deg)}
+.loot>div:last-child{transform:rotate(12deg)}
+.loot>div:nth-child(2){width:44cqw;margin:0 -1cqw;z-index:1;transform:none;box-shadow:0 0 0 1.2cqw #ffdf00,0 0 0 1.8cqw var(--ink),0 2.8cqw #00183d88}
 .reveal .heading{position:relative;inset:auto;z-index:1;display:table;max-width:95%;margin:-8.5cqw auto 0;padding:1.6cqw 3cqw 2cqw;background:var(--blue);border:.6cqw solid var(--ink);border-radius:3cqw;box-shadow:var(--edge);font-size:5.7cqw;line-height:1.12;text-wrap:balance}
 .reveal .bubble{margin:-1.6cqw 2.5cqw 0;padding:4.7cqw 3cqw 3cqw;text-wrap:pretty}
 .reveal .bubble:before,.reveal .bubble:after{display:none}
