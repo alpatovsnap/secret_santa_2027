@@ -17,6 +17,7 @@ header,.pill,.seat,.heading,.count,#actions button,.chip{color:white;-webkit-tex
 header{height:11cqw;display:flex;align-items:center;gap:1.75cqw;padding:0 1.6cqw 0 3cqw;font-size:5.25cqw;background:var(--blue);box-shadow:var(--edge);border-bottom:2px solid black;position:relative;z-index:1}
 #gift,.stat-icon,.wish-icon{display:block;flex:none;object-fit:contain;object-position:center;pointer-events:none}
 #gift{width:8.6cqw;height:8.6cqw}
+header strong{white-space:nowrap;font-size:4.7cqw;letter-spacing:-.05em}
 #pos{margin-left:auto;font-size:4.7cqw;white-space:nowrap}
 #sound,.seat,.pill,#actions button{border:2.5px solid var(--ink);box-shadow:var(--edge);background:var(--blue);border-radius:50%}
 #sound{width:9cqw;height:9cqw;display:grid;place-items:center}
@@ -120,4 +121,5 @@ dialog .pill{width:100%;font-size:25px;height:53px}
 #red:after{inset:0;width:100%;height:100%}
 #red:active{background:#ffad324d}
 #status:not(:empty){border-radius:3cqw;background:#071e48;padding:2cqw}
+
 

@@ -78,7 +78,7 @@ function ticket(data){
  if(data.step!==5)return JSON.stringify({name:data.name,answers:data.answers,finished:false});
  const [points,bag,gifts,seat,clicks]=data.answers;
  const code=[Object.keys(attr).map(k=>points[k]).join('.'),bag.join('.'),gifts.join('.'),seat,clicks].join('/');
- return 'Санта 2027 · '+data.name+' · '+code;
+ return 'Полный джингл беллс 2027 · '+data.name+' · '+code;
 }
 function readyToShare(){
  const latest=queue().at(-1);
@@ -100,7 +100,7 @@ function button(parent,label,fn,cls=''){let b=document.createElement('button');b
 function selected(b,on){b.setAttribute('aria-pressed',String(on))}
 function hint(t){$('hint').textContent=t}
 function update(){ $('err').textContent='';persist() }
-const frame={'lamb-cover':[840,1260],'lamb-finish':[840,1050],'lamb-icons':[280,280],inventory:[1086,1448],start:[1260,1248],bag:[1254,1254],flight:[909,1731],seats:[1024,1536],end:[1254,1254],'lamb-comic':[1254,1254]};
+const frame={'jingle-cover':[840,1260],'lamb-finish':[840,1050],'lamb-icons':[280,280],inventory:[1086,1448],start:[1260,1248],bag:[1254,1254],flight:[909,1731],seats:[1024,1536],end:[1254,1254],'lamb-comic':[1254,1254]};
 // Draw an illustration from the original artwork atlas. All controls are native HTML.
 function art(file,x,y,w,h,alt='',cls=''){
  const [W,H]=frame[file];
@@ -154,7 +154,7 @@ function scene(v,n){
  controls(go,()=>move(n),()=>move(n-1))
 }
 function start(v){
- v.innerHTML=art('lamb-cover',0,0,840,1260,'Тайный Санта 2027. Санта и барашек в очках с рыжей бородой у сканера личности')+'<div class="paper"><h1>Кто ты на самом деле?</h1>Санта собрал сканер личности.<br>Барашек вызвался его испытать. На тебе.<br><input id="name" aria-label="Имя или псевдоним" placeholder="Имя или псевдоним" autocomplete="off" maxlength="60"></div>';
+ v.innerHTML=art('jingle-cover',0,0,840,1260,'Полный джингл беллс 2027. Санта и барашек в очках с рыжей бородой у сканера личности')+'<div class="paper"><h1>Кто ты на самом деле?</h1>Санта собрал сканер личности.<br>Барашек вызвался его испытать. На тебе.<br><input id="name" aria-label="Имя или псевдоним" placeholder="Имя или псевдоним" autocomplete="off" maxlength="60"></div>';
  const name=$('name');name.value=s.name;
  const go=()=>{s.name=name.value.trim();if(!s.name){$('err').textContent='Введи имя или псевдоним.';name.focus();return}move(1)};
  controls('Начать тест',go);
@@ -216,7 +216,7 @@ function render(){
  $('pos').textContent=n===0?'':n===6?'Финал':n+' из 5';
  nav.replaceChildren();v.className='';$('err').textContent='';$('copy').hidden=true;$('note').textContent='';
  $('reset').hidden=!n;
- $('mode').textContent=demo?'Демоверсия · без отправки':!n?'Ответы сохраняются на устройстве и в Google Таблице организатора.':'Тайный Санта · 2027';
+ $('mode').textContent=demo?'Демоверсия · без отправки':!n?'Ответы сохраняются на устройстве и в Google Таблице организатора.':'Полный джингл беллс · 2027';
  if(!n)start(v);else if(n===6)end(v);else if(s.story)scene(v,n);
  else{
  controls(n===5?'Завершить':'Дальше',save,()=>move(n-1));
@@ -235,5 +235,6 @@ function save(){
 }
 $('reset').onclick=()=>{if(confirm(demo?"Начать с нуля?":queue().length?'Есть неотправленные ответы. Удалить их и начать заново?':'Начать новое прохождение? Уже отправленные ответы останутся у организатора.')){s=fresh();warning='';attempts=0;clearTimeout(timerID);persist();render();scrollTo(0,0)}};
 render();sync()
+
 
 
