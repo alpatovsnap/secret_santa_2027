@@ -396,9 +396,45 @@ function choose(v,n,a){
  b.title=bag?items[i].slice(items[i].indexOf(' ')+1):powers[i];b.setAttribute('aria-label',b.title);selected(b,a.includes(id))
  });count()
 }
+// One shared aircraft seat drawing. Each row supplies its own number and selection state.
+const seatArt=`<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+ <defs>
+  <linearGradient id="seat-blue" x2="0" y2="1">
+   <stop stop-color="#7edfff"/><stop offset=".18" stop-color="#2e94ff"/><stop offset=".63" stop-color="#1265eb"/><stop offset="1" stop-color="#153997"/>
+  </linearGradient>
+  <linearGradient id="seat-green" x2="0" y2="1">
+   <stop stop-color="#ddff4a"/><stop offset=".22" stop-color="#a8f624"/><stop offset=".62" stop-color="#55cc12"/><stop offset="1" stop-color="#11803b"/>
+  </linearGradient>
+  <linearGradient id="seat-silver" x2=".2" y2="1">
+   <stop stop-color="#fff"/><stop offset=".45" stop-color="#becce2"/><stop offset=".6" stop-color="#8998ba"/><stop offset="1" stop-color="#586383"/>
+  </linearGradient>
+  <g id="seat-arm" stroke="#0a112c" stroke-width="2.1" stroke-linejoin="round">
+   <path d="M7 79h11l2 28H7z" fill="#404d75"/>
+   <path d="M3 88l4-16q1-4 5-4h5q5 0 4 5l-3 17q0 4-5 4H8q-6 0-5-6Z" fill="url(#seat-silver)"/>
+   <path d="M7 85l3-12q.5-2 4-2h3" stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+  </g>
+  <g id="seat-frame" stroke="#08091d" stroke-width="2.4" stroke-linejoin="round">
+   <rect x="14" y="98" width="72" height="14" rx="4" fill="#30375c"/>
+   <path d="M12 80L9 22Q8 5 23 4Q50 1 77 4Q92 5 91 22L88 80Z" fill="var(--upholstery)"/>
+   <path d="M13 44 12 22Q11 9 23 8Q50 5 77 8Q88 9 88 22L87 44" fill="none" stroke="#fff" stroke-opacity=".68" stroke-linecap="round" stroke-width="2.5"/>
+   <path d="M21 13Q18 20 21 45L24 74M79 13Q82 20 79 45L76 74" stroke="#081345" stroke-opacity=".65" stroke-width="1.6" fill="none"/>
+   <path d="M27 5Q50 2 73 5L74 21Q73 25 69 25H31Q26 25 26 21Z" fill="#fffdf5" stroke-width="1.8"/>
+   <path d="M29 19Q50 23 71 19V22H29Z" fill="#d2dcf0" stroke="none"/>
+   <path d="M38 13h8l6-6h3l-3 6h7l3-2h2l-2 4 2 3h-2l-3-2h-7l3 5h-3l-6-5h-8q-4-1.5 0-3Z" fill="#294ea2" stroke="none"/>
+   <path d="M20 74Q50 71 80 74L90 91V101Q89 107 83 107H17Q11 107 10 101V91Z" fill="var(--upholstery)"/>
+   <path d="M14 93Q50 88 86 93" fill="none" stroke="#0b164d" stroke-width="1.8"/>
+   <path d="M19 96Q50 92 81 96" fill="none" stroke="#fff" stroke-opacity=".65" stroke-linecap="round"/>
+   <path d="M17 76 48 82 47 89 17 83ZM83 76 55 82 56 89 83 83Z" fill="#3f4761" stroke-width="1.5"/>
+   <rect x="43" y="80" width="14" height="10" rx="2" fill="url(#seat-silver)" stroke-width="1.6"/>
+   <path d="M47 85h6" stroke-width="2"/>
+   <use href="#seat-arm"/><use href="#seat-arm" transform="translate(100 0) scale(-1 1)"/>
+  </g>
+ </defs>
+</svg>`;
+const seatFace='<svg class="chair" aria-hidden="true" focusable="false" viewBox="0 0 100 115" preserveAspectRatio="none"><use href="#seat-frame"/></svg>';
 function plane(v){
- v.innerHTML=art('flight',4,75,901,210,titles[3])+'<div class="strip">Лететь 12 часов. Где сядешь?<small>Нажми на пассажира для подробностей.<br>Выбери номер между соседями. Всего 8 рядов.</small></div><div id="body" class="plane"></div>';
- function seat(){v.querySelectorAll('.seat').forEach(b=>selected(b,+b.textContent===s.answers[3]));$('nav').lastChild.textContent=s.answers[3]?'Место '+s.answers[3]+' · Далее':'Дальше'}
+ v.innerHTML=art('flight',4,75,901,210,titles[3])+'<div class="strip">Лететь 12 часов. Где сядешь?<small>Выбери свободное кресло между соседями.<br>Нажми на пассажира, чтобы узнать о нём больше.</small></div>'+seatArt+'<div id="body" class="plane"></div>';
+ function seat(){v.querySelectorAll('.seat').forEach(b=>selected(b,+b.value===s.answers[3]));$('nav').lastChild.textContent=s.answers[3]?'Место '+s.answers[3]+' · Далее':'Дальше'}
  for(let i=0;i<8;i++){
  const row=document.createElement('div');row.className='pair';$('body').append(row);
  function person(j){
@@ -407,7 +443,13 @@ function plane(v){
  const b=button(row,'',()=>{$('portrait').innerHTML=pic;$('who').textContent=people[k][0];$('desc').textContent=people[k][1];$('dialog').showModal()},'person');
  b.innerHTML=pic+'<b>'+passengers[k]+'</b>';b.setAttribute('aria-label',people[k][0])
  }
- person(0);const b=button(row,String(i+1),()=>{s.answers[3]=i+1;seat();update()},'seat');b.setAttribute('aria-label','Место '+(i+1));person(1)
+ person(0);
+ const b=button(row,'',()=>{s.answers[3]=i+1;seat();update()},'seat');
+ b.value=String(i+1);
+ b.innerHTML=seatFace+'<span>'+b.value+'</span>';
+ b.setAttribute('aria-label','Место '+b.value);
+ b.setAttribute('aria-description',passengers[2*i]+' и '+passengers[2*i+1]);
+ person(1)
  }seat()
 }
 function press(v){
