@@ -21,7 +21,23 @@ const people=[
 ['Дед Мороз, который всё знает','Знает, как ты вёл себя весь год. Выглядит разочарованным.'],
 ['Мужчина с копчёной скумбрией','Пакет порвался ещё на регистрации.']];
 const invite=location.hash.slice(1), demo=!invite;
-const storage='santa27-flash-v2-'+(demo?'demo':'play');
+const personal=/^p(0[1-9]|1[01])-[0-9a-f]{32}$/.exec(invite);
+// Separate drafts, pending requests and completed answers for each invitation.
+const storage='santa27-flash-v2-'+(demo?'demo':/^[a-f0-9]{24}$/.test(invite)?'play':'play-'+invite);
+function browserTag(){
+ if(demo)return '';
+ try{
+  const key='santa27-flash-browser';
+  let id=localStorage.getItem(key);
+  if(!/^[a-f0-9]{32}$/.test(id||'')){
+   id=crypto.randomUUID().replaceAll('-','');
+   localStorage.setItem(key,id);
+  }
+  return id
+ }catch{return ''}
+}
+const browserId=browserTag();
+addEventListener('hashchange',()=>{if(location.hash.slice(1)!==invite)location.reload()});
 let busy=false;
 function fresh(){return {id:crypto.randomUUID().replaceAll('-',''),name:'',step:0,version:0,count:0,answers:[Object.fromEntries(Object.keys(attr).map(k=>[k,0])),[],[],null,0]}}
 let s;
@@ -56,7 +72,7 @@ async function sync(){
  let ok=false;
  try{
  if(!invite)throw Error('403');
- const res=await fetch('https://script.google.com/macros/s/AKfycbyWhT3nfES4LuERJXQRESl5S7Q4S5KI23m_0UUSHTR2C3LCQz7QKH6ASeNHp3wQcIFc/exec',{method:'POST',signal:ctrl.signal,credentials:'omit',body:JSON.stringify({...item,edition:2,invite,id:session.id,version:session.version})});
+ const res=await fetch('https://script.google.com/macros/s/AKfycbyWhT3nfES4LuERJXQRESl5S7Q4S5KI23m_0UUSHTR2C3LCQz7QKH6ASeNHp3wQcIFc/exec',{method:'POST',signal:ctrl.signal,credentials:'omit',body:JSON.stringify({...item,edition:2,invite,browserId,id:session.id,version:session.version})});
  if(!res.ok)throw Error(String(res.status));
  const data=await res.json();if(data.error)throw Error(String(data.error));
  if(session!==s)return;
@@ -584,7 +600,9 @@ function render(){
  $('pos').textContent=n===0?'':n===6?'Финал':n+' из 5';
  nav.replaceChildren();v.className='';$('err').textContent='';$('copy').hidden=true;$('note').textContent='';
  $('reset').hidden=!n;
- $('mode').textContent=demo?'Демоверсия · без отправки':!n?'Ответы сохраняются на устройстве и в Google Таблице организатора.':'Полный джингл беллс · 2027';
+ $('mode').textContent=demo?'Демоверсия · без отправки':!n?
+  (personal?'Приглашение №'+personal[1]+'. ':'')+'Ответы сохраняются на устройстве и в Google Таблице организатора. Чтобы заметить повторы, игра передаёт номер приглашения и случайный код браузера.':
+  'Полный джингл беллс · 2027';
  if(!n)start(v);else if(n===6)end(v);else if(s.story)scene(v,n);
  else{
  controls(n===5?'Завершить':'Дальше',save,()=>{
