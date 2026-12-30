@@ -106,7 +106,8 @@ dialog .pill{width:100%;font-size:25px;height:53px}
 #receipt.pending{background:#0b4ca8}
 @media(max-width:520px){main{width:100%;padding-top:0}section{border-width:2px;border-radius:0 0 4cqw 4cqw}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
-.tile i{width:69%;margin:.5cqw 2cqw .8cqw 0;mix-blend-mode:multiply}
+.tile i{width:69%;margin:.5cqw 2cqw .8cqw 0}
+.tile .white-bg{mix-blend-mode:multiply}
 .tile[aria-pressed=true] b{background:#ffed44}
 .plane{background:linear-gradient(90deg,#322858,#7663ae 49%,#322858)}
 .pair{border-bottom:2px solid #111834;background:linear-gradient(transparent 97%,#493e74)}

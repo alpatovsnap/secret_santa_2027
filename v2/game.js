@@ -304,10 +304,10 @@ function stats(v,a){
  });left()
 }
 function itemArt(id){
- if(id===2)return art('lamb-icons',0,0,280,280);
+ if(id===2)return art('lamb-icons',0,0,280,280,'','white-bg');
  if(id===8||id===9)return art('papers',(id-8)*280,0,280,280);
  const i=id-1;
- return art('inventory',362*(i%3),362*Math.floor(i/3),362,362)
+ return art('inventory',362*(i%3),362*Math.floor(i/3),362,362,'','white-bg')
 }
 function choose(v,n,a){
  const bag=n===2,limit=bag?3:2;
