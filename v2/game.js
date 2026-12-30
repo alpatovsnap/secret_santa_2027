@@ -512,18 +512,14 @@ function plane(v){
  person(1)
  }seat()
 }
-function press(v){
- v.innerHTML=art('end',4,62,619,281,'Красная кнопка. Каждое нажатие приносит 100 000 рублей, но один случайный человек тебя возненавидит.')+'<div class="console">'+art('end',4,343,619,466)+'<button id="red" aria-label="Нажать красную кнопку"></button></div><div class="machine"><div id="sum" aria-live="polite"></div><div class="scores"><div>Нажатий<b id="clicks"></b></div><div>Новых врагов<b id="enemies"></b></div></div><div id="quip"></div></div>';
- const money=()=>{const c=s.answers[4];$('sum').textContent=(c*100000).toLocaleString('ru-RU')+' ₽';$('sum').style.fontSize=c>999?'6.5cqw':'';$('clicks').textContent=$('enemies').textContent=c;
- $('quip').textContent=!c?'Можно уйти с нулём':c===1?'Санта молча убрал тебя из друзей.':c<5?'Барашек нервно теребит бороду.':c<10?'У врагов уже есть общий чат.':'Они выбирают дату корпоратива.'};
- $('red').onclick=()=>{s.answers[4]++;chirp(330,.22,67);money();update()};money()
-}
+let stopRedGame;
 function end(v){
  const c=s.answers[4];
  v.innerHTML=art('end',631,64,619,173,'Ответы получены','titleArt').replace('<i ','<i id="endTitle" hidden ')+'<div id="unsent" class="strip"></div>'+art('lamb-finish',0,0,840,1050,'Санта и барашек с конвертом')+'<div class="strip"><span id="finalName"></span>сканер снова работает!<small>'+(c?'На первые сто тысяч барашек купил удлинитель.':'Барашек сдал кнопку в ломбард и купил удлинитель.')+' Всё это время Санта мог просто включить сканер в соседнюю розетку.</small><p style="margin-top:2cqw">Результат узнаешь 31 декабря</p></div><div id="receipt" role="status"></div>';
  $('finalName').textContent=s.name.slice(0,24)+', ';$('finalName').style.overflowWrap='anywhere'
 }
 function render(){
+ if(stopRedGame){stopRedGame();stopRedGame=null}
  const n=s.step,v=$('view'),nav=$('nav'),a=s.answers[n-1];
  $('pos').textContent=n===0?'':n===6?'Финал':n+' из 5';
  nav.replaceChildren();v.className='';$('err').textContent='';$('copy').hidden=true;$('note').textContent='';
@@ -538,10 +534,10 @@ function render(){
    if(n===5)return move(5,'landing');
    move(n-1)
  });
- if(n===1)stats(v,a);else if(n===2||n===3)choose(v,n,a);else if(n===4)plane(v);else press(v)
+ if(n===1)stats(v,a);else if(n===2||n===3)choose(v,n,a);else if(n===4)plane(v);else stopRedGame=redGame.mount(v,s,update,chirp)
  }
  showStatus();
- const f=[['lamb-comic'],['bag','inventory','lamb-icons','papers'],[],['flight','seats'],['end','lamb-finish'],[]][n]||[];for(const image of f){const preload=new Image();preload.src=image+'.webp'}
+ const f=[['lamb-comic'],['bag','inventory','lamb-icons','papers'],[],['flight','seats'],['end','tvref36','world36','mascot36'],['lamb-finish']][n]||[];for(const image of f){const preload=new Image();preload.src=image+'.webp'}
 }
 function save(){
  const n=s.step,[stats,stuff,magic,seat]=s.answers;
